@@ -4,9 +4,9 @@
 > Last updated: 2026-12-18
 
 ## Current state
-- **Milestone in progress:** M2 (read-only SQL tool + guardrails)
-- **Works now:** the extended DB builds deterministically (10/30/8), and the independent expected values are cross-checked (seed + extended).
-- **Tests:** none yet (start in M2)
+- **Milestone in progress:** M3 (LLM loop + replay recording)
+- **Works now:** the extended DB builds deterministically (10/30/8), and the independent expected values are cross-checked. The read-only SQL tool has 4 guard layers. Canonical metrics SQL matches the seed and extended expected values.
+- **Tests:** 44 passing (`tests/test_sql_tool.py`, `tests/test_metrics.py`)
 - **Live LLM recordings:** none yet (M3; needs `LLM_API_KEY` in `.env`)
 
 ## Milestones
@@ -14,8 +14,8 @@
 |---|---|---|
 | 0 | Research + plan (Step 0) | done |
 | 1 | Data: extended DB + independent expected values | done |
-| 2 | Read-only SQL tool + guardrails + tests | in progress |
-| 3 | LLM loop + replay recording (real calls) | todo |
+| 2 | Read-only SQL tool + guardrails + tests | done |
+| 3 | LLM loop + replay recording (real calls) | in progress |
 | 4 | UI + report export | todo |
 | 5 | 5 demonstration checks + CHECK_RESULTS.md | todo |
 | 6 | Docs (README, PRESENTATION, LLM_USAGE, ai-workflow) | todo |
@@ -31,6 +31,7 @@
 | 2026-12-18 | Model figures only via `{{Qn.col[row]}}` refs resolved by the app | Enforces "every figure links to an executed result" and "no model arithmetic" in code. |
 
 ## Change log (newest first)
+- **2026-12-18 M2:** added `investigator/{config,domain,sql_tool,metrics}.py` and `tests/{conftest,test_sql_tool,test_metrics}.py`. Found and fixed two issues in the smoke test: (1) the error said `LIMIT_VARIABLE_NUMBER` instead of `DELETE` because sqlite3 constants collide, fixed with an explicit action-code table; (2) recursive CTEs were blocked because SQLite reports a READ on the CTE name, fixed by denying only real non-business objects and `sqlite_*`/`pragma_*`. 44 tests pass.
 - **2026-12-18 M1:** added `data/extension_rows.json`, `scripts/build_db.py`, `scripts/compute_expected.py`, `tests/reference/expected_extended.json`, `data/DATA.md`, and built `data/seed.sqlite`. `compute_expected --check`: seed OK, extended OK. Added `.gitignore`, `requirements.txt`, `pyproject.toml`, `CLAUDE.md`, this file.
 - **2026-12-18 M0:** `git init`. Commit `e063e35` = pristine starter pack.
 
@@ -38,10 +39,11 @@
 - (none yet)
 
 ## Next steps
-1. M2: `investigator/sql_tool.py` + `tests/test_sql_tool.py` (write rejection, checksum unchanged, malformed SQL, empty result, timeout, row cap).
+1. M3: `prompts.py` + `prompts/system_v1.md`, `references.py`, `llm.py` (live/replay/scripted), `simulations.py`, `agent.py`, `report.py`, `store.py`; scripted-client tests; then live recording (needs `LLM_API_KEY` in `.env`).
 
 ## Time log (8-hour budget)
 | Milestone | Approx. time |
 |---|---|
 | M0 research + plan | 0.5 h |
 | M1 data | 0.5 h |
+| M2 SQL tool + metrics | 0.75 h |
