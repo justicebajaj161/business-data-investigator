@@ -381,7 +381,7 @@ def _finalize(run: _Run, created_at: str) -> dict[str, Any]:
             "labels": labels,
             "prompt_version": PROMPT_VERSION,
             "settings": s.public_summary(),
-            "db_file": s.db_path.name,
+            "db_file": s.db_label,
             "db_sha256": database_checksum(s.db_path),
             "row_counts": row_counts(s.db_path),
             "coverage": coverage,

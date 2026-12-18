@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Business Data Investigator</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Business Data Investigator</h1>
+      <p class="subtitle">Fictional data · read-only SQL · every figure linked to an executed query</p>
+    </div>
+    <div class="runtime" id="runtime" aria-live="polite"></div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Saved investigations">
+      <div class="sidebar-head">
+        <h2>Investigations</h2>
+        <button type="button" class="ghost small" id="new-btn">New</button>
+      </div>
+      <ol class="history" id="history"></ol>
+    </aside>
+
+    <main class="content">
+      <section class="card ask" aria-labelledby="ask-title">
+        <h2 id="ask-title" class="visually-hidden">Ask a question</h2>
+        <form id="ask-form">
+          <label for="question" class="field-label">Business question about changed sales</label>
+          <div class="ask-row">
+            <textarea id="question" name="question" rows="2" maxlength="500" required
+                      placeholder="e.g. Why did net sales fall from August to September?"></textarea>
+            <button type="submit" class="primary" id="ask-btn">Investigate</button>
+          </div>
+          <div class="chips" id="examples" aria-label="Example questions"></div>
+          <div class="ask-options">
+            <label for="simulate" class="option-label">Failure simulation</label>
+            <select id="simulate" name="simulate">
+              <option value="">None (use the configured model)</option>
+            </select>
+            <span class="hint" id="simulate-hint">Simulations use scripted responses and are labeled SIMULATED.</span>
+          </div>
+        </form>
+      </section>
+
+      <section id="progress" class="card progress" hidden aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="progress-text">Investigating… the model is planning and running read-only queries.</span>
+      </section>
+
+      <section id="error" class="banner banner-failed" hidden role="alert"></section>
+
+      <div id="result"></div>
+    </main>
+  </div>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

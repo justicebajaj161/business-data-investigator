@@ -46,6 +46,14 @@ class Settings:
     max_result_rows: int = 200
 
     @property
+    def db_label(self) -> str:
+        """DB path relative to the repo (data/seed.sqlite vs tasks/data/seed.sqlite share a file name)."""
+        try:
+            return self.db_path.resolve().relative_to(ROOT).as_posix()
+        except ValueError:
+            return self.db_path.name
+
+    @property
     def provider_host(self) -> str:
         return urlparse(self.llm_base_url).netloc or self.llm_base_url
 
@@ -59,7 +67,7 @@ class Settings:
             "max_tokens": self.llm_max_tokens,
             "extra_body": self.llm_extra_body,
             "api_key_set": bool(self.llm_api_key),
-            "db_file": self.db_path.name,
+            "db_file": self.db_label,
             "max_query_attempts": self.max_query_attempts,
             "sql_timeout_s": self.sql_timeout_s,
             "max_result_rows": self.max_result_rows,
