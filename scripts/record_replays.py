@@ -83,7 +83,11 @@ def main() -> int:
         print(f"[{inv['status']}] {case['case']}: {inv['id']} ({len(inv['model_calls'])} model calls, "
               f"{inv['budget']['used']} query attempts)" + (f" -- {inv['status_reason']}" if inv.get("status_reason") else ""))
 
-    (REPORTS / "index.json").write_text(json.dumps({"prompt_version": PROMPT_VERSION, "model": settings.llm_model,
+    # The request parameters are stored so replay/checks can rebuild byte-identical requests.
+    request_settings = {"model": settings.llm_model, "temperature": settings.llm_temperature,
+                        "max_tokens": settings.llm_max_tokens, "extra_body": settings.llm_extra_body,
+                        "provider_host": settings.provider_host}
+    (REPORTS / "index.json").write_text(json.dumps({"prompt_version": PROMPT_VERSION, "settings": request_settings,
                                                      "cases": index}, indent=1), encoding="utf-8")
     shutil.rmtree(REPORTS / ".log", ignore_errors=True)
     return 0 if all_complete else 1

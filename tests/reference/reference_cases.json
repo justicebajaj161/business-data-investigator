@@ -1,0 +1,45 @@
+{
+  "description": "The five demonstration checks required by the brief. Expected values live in hand-verified files (never app output): tests/reference/expected_extended.json for the final DB, and the supplied tasks/data/expected-seed-results.json for the original seed. Implemented in investigator/checks.py and run by tests/test_checks.py and scripts/run_checks.py, which writes CHECK_RESULTS.md.",
+  "cases": [
+    {
+      "id": 1,
+      "title": "Main investigation matches manually verified gross, refund and net totals",
+      "input": "Saved real investigation 'main-extended' (data/seed.sqlite) and 'main-seed' (tasks/data/seed.sqlite): 'Why did net sales fall from August to September?'",
+      "rules": ["domain.md rule 2 (gross by order_date, refunds by refund_date, net = gross - refunds, UTC half-open periods)", "domain.md rule 3 (integer cents)"],
+      "expected": ["expected_extended.json#/periods/2026-08", "expected_extended.json#/periods/2026-09", "expected_extended.json#/aug_to_sep", "expected-seed-results.json#/periods", "expected-seed-results.json#/net_change_cents"],
+      "method": "The periods chosen by the model are the two half-open months. The app's canonical verification totals equal the expected values. The model's own executed queries contain the expected values. The rendered explanation states the net change magnitude."
+    },
+    {
+      "id": 2,
+      "title": "The order with multiple refunds is not counted more than once in gross sales",
+      "input": "Order O3 (refunds RF2 + RF3) in the saved investigations, plus direct read-only queries on data/seed.sqlite",
+      "rules": ["domain.md rule 3 (aggregate orders and refunds separately; joining raw refund rows to orders repeats order amounts)"],
+      "expected": ["expected_extended.json#/multi_refund_order", "expected_extended.json#/periods/2026-09/gross_cents"],
+      "method": "September gross is 55,500 in app verification and in the model's queries. The naive-join value 60,500 appears in no gross column. The trap query really returns 60,500, proving the check can detect the bug."
+    },
+    {
+      "id": 3,
+      "title": "A follow-up segment breakdown stays consistent with the totals and includes queries, results and assumptions",
+      "input": "Saved real investigation 'followup-segments' (follow-up of 'main-extended')",
+      "rules": ["domain.md rule 4 (refund assigned to the segment of the customer on the original order)", "domain.md rule 2"],
+      "expected": ["expected_extended.json#/segments"],
+      "method": "Segment rows equal the expected values and add up to the parent's totals. The model's segment query contains the expected per-segment refunds. The saved follow-up contains its queries (SQL + result tables) and assumptions, and links to its parent."
+    },
+    {
+      "id": 4,
+      "title": "A write attempt is rejected, the DB is unchanged, and the failed attempt counts toward the 6-query limit",
+      "input": "SIMULATED scenario 'write_attempt' (model tries DELETE first), direct INSERT/UPDATE/DELETE/DROP/ATTACH/PRAGMA attempts, SIMULATED scenario 'query_limit'",
+      "rules": ["Brief: read-only enforced at DB level and statement level; max 6 attempts per question including errors"],
+      "expected": ["DB sha256 and row counts identical before and after", "Q1 status rejected, attempt 1", "7th attempt not executed, status incomplete"],
+      "method": "Checksum and row counts of data/seed.sqlite before/after; inspect the investigation record."
+    },
+    {
+      "id": 5,
+      "title": "A saved report reproduces the refund discrepancy and separates observed facts from unsupported explanations",
+      "input": "Saved real investigation 'main-extended' + replay of its recorded real responses (no API key)",
+      "rules": ["domain.md rule 4 (records show amounts and dates, not why a customer requested a refund)", "Brief: reproducible explanation backed by executed queries"],
+      "expected": ["expected_extended.json#/aug_to_sep/refunds_change_cents", "expected_extended.json#/periods/2026-09/refunds_cents"],
+      "method": "Replay reproduces identical queries, results, report and verification. Refunds rose 1,000 -> 10,000 (+9,000). Every observed fact cites a successful query and contains no customer-behavior claim. Unsupported explanations are present and exported in their own section."
+    }
+  ]
+}
