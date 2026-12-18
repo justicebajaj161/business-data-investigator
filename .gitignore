@@ -1,0 +1,11 @@
+# Secrets: never commit
+.env
+
+# Local environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Runtime output (investigations you run locally, query log). Committed evidence lives in reports/ and replays/.
+var/

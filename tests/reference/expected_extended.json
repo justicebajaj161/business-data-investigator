@@ -1,0 +1,49 @@
+{
+  "scope": "Final extended DB data/seed.sqlite = supplied seed (tasks/data/seed.sqlite) + data/extension_rows.json. For the original seed only, use the supplied tasks/data/expected-seed-results.json instead.",
+  "verified_by": [
+    "Hand arithmetic, row by row, in data/DATA.md",
+    "Cross-checked by scripts/compute_expected.py --check (pure Python over the JSON fixtures; no SQL, imports nothing from the app)"
+  ],
+  "rules_applied": {
+    "gross": "domain.md rule 2: sum orders.amount_cents by order_date",
+    "refunds": "domain.md rule 2: sum refunds.amount_cents by refund_date",
+    "net": "domain.md rule 2: gross minus refunds",
+    "periods": "domain.md rule 2: UTC dates, half-open [start, end_exclusive)",
+    "units": "domain.md rule 3: integer USD cents",
+    "segment": "domain.md rule 4: a refund belongs to the segment of the customer on the original order"
+  },
+  "row_counts": {"customers": 10, "orders": 30, "refunds": 8},
+  "periods": {
+    "2026-07": {"start": "2026-07-01", "end_exclusive": "2026-08-01", "gross_cents": 30000, "refunds_cents": 500, "net_cents": 29500},
+    "2026-08": {"start": "2026-08-01", "end_exclusive": "2026-09-01", "gross_cents": 54000, "refunds_cents": 1000, "net_cents": 53000},
+    "2026-09": {"start": "2026-09-01", "end_exclusive": "2026-10-01", "gross_cents": 55500, "refunds_cents": 10000, "net_cents": 45500},
+    "2026-10": {"start": "2026-10-01", "end_exclusive": "2026-11-01", "gross_cents": 22500, "refunds_cents": 500, "net_cents": 22000, "note": "partial month: the data ends 2026-10-09"}
+  },
+  "aug_to_sep": {"gross_change_cents": 1500, "refunds_change_cents": 9000, "net_change_cents": -7500},
+  "segments": {
+    "2026-08": {
+      "large": {"gross_cents": 36000, "refunds_cents": 0, "net_cents": 36000},
+      "small": {"gross_cents": 18000, "refunds_cents": 1000, "net_cents": 17000}
+    },
+    "2026-09": {
+      "large": {"gross_cents": 36500, "refunds_cents": 2000, "net_cents": 34500},
+      "small": {"gross_cents": 19000, "refunds_cents": 8000, "net_cents": 11000}
+    }
+  },
+  "multi_refund_order": {
+    "order_id": "O3",
+    "order_amount_cents": 5000,
+    "refund_ids": ["RF2", "RF3"],
+    "refunds_cents": 3000,
+    "september_gross_contribution_cents": 5000,
+    "naive_join_september_gross_cents": 60500,
+    "naive_join_note": "WRONG on purpose: SUM(o.amount_cents) over orders LEFT JOIN refunds repeats O3 once per refund. Kept only to prove the tests can catch that bug."
+  },
+  "september_refunds_on_earlier_orders": {"refund_ids": ["RF5", "RF6"], "refunds_cents": 5000},
+  "boundary_rows": {
+    "excluded_from_september": ["O26 (order_date 2026-10-01)", "RF8 (refund_date 2026-10-01)"],
+    "included_in_september": ["O17 (2026-09-01)", "O25 (2026-09-30)", "RF5 (2026-09-01)"],
+    "included_in_august": ["O10 (2026-08-01)", "O16 (2026-08-31)"],
+    "excluded_from_august": ["O9 (2026-07-31)"]
+  }
+}
