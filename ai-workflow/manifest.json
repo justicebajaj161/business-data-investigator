@@ -1,0 +1,199 @@
+{
+  "template": false,
+  "exercise": "Provectus Junior AI Engineer take-home, Alternative D: Business Data Investigator",
+  "recorded_on": "2026-12-18",
+  "categories": {
+    "development_tools_and_models": {
+      "status": "used",
+      "files": ["ai-workflow/claude-code/user-settings.sanitized.json"],
+      "notes": "Claude Code 2.1.352 (CLI, Windows 11) with Claude Opus 5.5 (claude-opus-5-5): user setting model 'opus', effortLevel 'xhigh'. Python 3.12.10, git 2.56. Headless Chrome (non-AI) for UI screenshots that the assistant inspected."
+    },
+    "plugins_and_extensions": {
+      "status": "not-used",
+      "files": [],
+      "notes": "No Claude Code plugins, IDE extensions or browser extensions were used. MCP servers available in the session (artifacts, Chrome extension, docs) were not used."
+    },
+    "application_models_and_parameters": {
+      "status": "used",
+      "files": ["investigator/config.py", ".env.example", "reports/index.json"],
+      "notes": "DeepSeek deepseek-flash via https://api.deepseek.com (OpenAI-compatible chat completions + tool calling). extra_body {\"thinking\":{\"type\":\"disabled\"}}, temperature 0, max_tokens 8000 (2000 in the superseded first recording), HTTP timeout 90 s, one retry on 429/5xx/timeouts. App limits: 6 query attempts per question, 10 model turns, 2 repair turns, SQL timeout 2 s, 200 result rows. reports/index.json stores the exact settings used for the recordings."
+    },
+    "skills": {
+      "status": "used",
+      "files": ["skills/generate-assignment-data/SKILL.md"],
+      "notes": "dataviz: bundled Claude Code skill (built into Claude Code 2.1.x, not a repo file), invoked once before building the bridge chart. generate-assignment-data: supplied with the pack, read in Step 0 and followed as guidance; not installed or invoked. The extra rows were hand-designed."
+    },
+    "agent_instructions_and_subagents": {
+      "status": "used",
+      "files": ["CLAUDE.md", "PROJECT_STATUS.md", "ai-workflow/claude-code/plan-2026-12-18.md"],
+      "notes": "CLAUDE.md is auto-loaded by Claude Code and imports PROJECT_STATUS.md (status, decisions, change log, next steps) so every new session can resume. Plan-mode plan saved as a snapshot. Built-in web-fetch subagent used once (plus one follow-up message) to read the DeepSeek API docs; no custom subagents."
+    },
+    "hooks_and_scripts": {
+      "status": "not-used",
+      "files": [],
+      "notes": "No Claude Code hooks. The scripts in scripts/ are part of the application (DB build, answer-key check, recording, checks), not AI hooks."
+    },
+    "prompts_and_rules": {
+      "status": "used",
+      "files": ["investigator/prompts/system_v2.md", "investigator/prompts/system_v1.md", "investigator/prompts.py", "investigator/agent.py", "CLAUDE.md"],
+      "notes": "system_v2.md is the live system prompt (PROMPT_VERSION v2); system_v1.md was used by the superseded first recording (docs/evidence/first-recording-2026-12-18/). prompts.py builds the user and follow-up messages; agent.py holds the repair messages. CLAUDE.md holds the coding agent's non-negotiable rules."
+    },
+    "tool_and_mcp_settings": {
+      "status": "used",
+      "files": ["investigator/prompts.py"],
+      "notes": "Application tool definitions (OpenAI function schema): run_sql(sql, purpose) and submit_report(periods, headline, observed_facts, contribution, assumptions, unsupported_explanations, limitations, suggested_follow_ups). No MCP configuration was used."
+    },
+    "permissions_and_environment_names": {
+      "status": "used",
+      "files": [".env.example", "ai-workflow/.env.example", ".gitignore"],
+      "notes": "Environment variable names only; .env is gitignored. LLM_API_KEY is redacted everywhere (never read, printed, recorded or committed; recordings store requests without the Authorization header). Claude Code permission mode: interactive prompts, with auto mode active for at least the final part of the build (a session setting, not a file). No project .claude/settings.json was created."
+    }
+  },
+  "configuration_records": [
+    {
+      "name": "Claude Code user settings (applicable sections)",
+      "category": "development_tools_and_models",
+      "purpose": "Selects the development model and its effort level",
+      "original_path_or_scope": "user-level ~/.claude/settings.json",
+      "saved_path": "ai-workflow/claude-code/user-settings.sanitized.json",
+      "version_or_commit": "Claude Code 2.1.352",
+      "used_during": "whole build",
+      "status": "used",
+      "redactions": ["omitted: theme (UI appearance)", "omitted: autoUpdatesChannel (update channel)"]
+    },
+    {
+      "name": "Claude Code built-in web-fetch subagent",
+      "category": "agent_instructions_and_subagents",
+      "purpose": "Read the current DeepSeek API docs (model table, tool calling, thinking mode, changelog) before wiring the client",
+      "original_path_or_scope": "built into Claude Code",
+      "saved_path": "not-exportable (built-in agent; the question asked and the answer are summarized in ai-workflow/claude-code/plan-2026-12-18.md, 'DeepSeek docs')",
+      "version_or_commit": "Claude Code 2.1.352",
+      "used_during": "Step 0 research",
+      "status": "used",
+      "redactions": []
+    },
+    {
+      "name": "dataviz skill",
+      "category": "skills",
+      "purpose": "Chart method: form choice, diverging palette validated for color-vision deficiency in light and dark, mark specs, tooltip, table twin",
+      "original_path_or_scope": "bundled Claude Code skill",
+      "saved_path": "not-exportable (bundled with Claude Code); result in investigator/static/app.js (bridgeChart) and style.css",
+      "version_or_commit": "Claude Code 2.1.x bundle; used in commit 97e923b",
+      "used_during": "M4 UI",
+      "status": "used",
+      "redactions": []
+    },
+    {
+      "name": "generate-assignment-data skill",
+      "category": "skills",
+      "purpose": "Guidance for extending the seed data while preserving the supplied rules and cases",
+      "original_path_or_scope": "skills/generate-assignment-data/SKILL.md (starter pack)",
+      "saved_path": "skills/generate-assignment-data/SKILL.md",
+      "version_or_commit": "pack-version.json 2026-10-02; unchanged since commit e063e35",
+      "used_during": "Step 0 and M1 data",
+      "status": "used",
+      "redactions": []
+    },
+    {
+      "name": "CLAUDE.md + PROJECT_STATUS.md",
+      "category": "agent_instructions_and_subagents",
+      "purpose": "Project memory: invariants, commands, module map, how to add a feature; status, decisions, dated change log, next steps",
+      "original_path_or_scope": "repository root (Claude Code loads CLAUDE.md automatically)",
+      "saved_path": "CLAUDE.md, PROJECT_STATUS.md",
+      "version_or_commit": "added in c115a24; updated every milestone (see git log)",
+      "used_during": "whole build",
+      "status": "used",
+      "redactions": []
+    },
+    {
+      "name": "Implementation plan (plan mode)",
+      "category": "agent_instructions_and_subagents",
+      "purpose": "Step 0 research summary, decisions and milestone plan approved before coding",
+      "original_path_or_scope": "user-level Claude Code plans folder",
+      "saved_path": "ai-workflow/claude-code/plan-2026-12-18.md",
+      "version_or_commit": "approved 2026-12-18 before commit c115a24",
+      "used_during": "Step 0 and all milestones",
+      "status": "used",
+      "redactions": []
+    },
+    {
+      "name": "Application system prompt v2",
+      "category": "prompts_and_rules",
+      "purpose": "Schema, data coverage, metric definitions, investigation steps, SQL rules, citation rules, facts vs explanations, safety",
+      "original_path_or_scope": "investigator/prompts/system_v2.md",
+      "saved_path": "investigator/prompts/system_v2.md",
+      "version_or_commit": "PROMPT_VERSION v2, commit 6f55e44",
+      "used_during": "current recordings (reports/, replays/)",
+      "status": "used",
+      "redactions": []
+    },
+    {
+      "name": "Application system prompt v1",
+      "category": "prompts_and_rules",
+      "purpose": "First version; superseded after the first real recording",
+      "original_path_or_scope": "investigator/prompts/system_v1.md",
+      "saved_path": "investigator/prompts/system_v1.md",
+      "version_or_commit": "PROMPT_VERSION v1, commit 4a2c1cc",
+      "used_during": "first recording (docs/evidence/first-recording-2026-12-18/)",
+      "status": "used",
+      "redactions": []
+    },
+    {
+      "name": "Application tool definitions",
+      "category": "tool_and_mcp_settings",
+      "purpose": "run_sql and submit_report function schemas sent with every model request",
+      "original_path_or_scope": "investigator/prompts.py (TOOLS)",
+      "saved_path": "investigator/prompts.py",
+      "version_or_commit": "commit 4a2c1cc (unchanged in v2)",
+      "used_during": "every model call",
+      "status": "used",
+      "redactions": []
+    },
+    {
+      "name": "Application model settings",
+      "category": "application_models_and_parameters",
+      "purpose": "Provider, model, parameters and limits for the investigation loop",
+      "original_path_or_scope": "investigator/config.py defaults, overridable by .env",
+      "saved_path": "investigator/config.py, .env.example, reports/index.json (settings used for recordings)",
+      "version_or_commit": "max_tokens 2000 in 4a2c1cc, 8000 from 6f55e44",
+      "used_during": "every model call",
+      "status": "used",
+      "redactions": ["LLM_API_KEY (value never stored)"]
+    },
+    {
+      "name": "Environment variable names",
+      "category": "permissions_and_environment_names",
+      "purpose": "Configure the app without committing secrets",
+      "original_path_or_scope": ".env (gitignored, not copied)",
+      "saved_path": ".env.example, ai-workflow/.env.example",
+      "version_or_commit": "see git log",
+      "used_during": "whole build",
+      "status": "redacted",
+      "redactions": ["LLM_API_KEY value"]
+    },
+    {
+      "name": "Claude Code hooks",
+      "category": "hooks_and_scripts",
+      "purpose": "none",
+      "original_path_or_scope": "none",
+      "saved_path": "none",
+      "version_or_commit": "none",
+      "used_during": "none",
+      "status": "not-used",
+      "redactions": []
+    },
+    {
+      "name": "Claude Code plugins / MCP servers",
+      "category": "plugins_and_extensions",
+      "purpose": "none",
+      "original_path_or_scope": "none",
+      "saved_path": "none",
+      "version_or_commit": "none",
+      "used_during": "none",
+      "status": "not-used",
+      "redactions": []
+    }
+  ],
+  "replay_command": ".venv/Scripts/python -m investigator --mode replay ask \"Why did net sales fall from August to September?\"   (no API key; also: .venv/Scripts/python scripts/run_checks.py)",
+  "workflow_example_path": "LLM_USAGE.md (section 'One correction'); evidence in docs/evidence/first-recording-2026-12-18/"
+}

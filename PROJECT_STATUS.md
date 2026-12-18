@@ -1,13 +1,14 @@
 # Project status
 
 > **Every session: read this first. After any change, update the "Current state", "Change log" and "Next steps" sections.**
-> Last updated: 2026-12-18 (after M3 recording + M5 results)
+> Last updated: 2026-12-18 (M6 docs done: all required deliverables complete)
 
 ## Current state
-- **Milestone in progress:** M6 docs (README, PRESENTATION, LLM_USAGE, ai-workflow). M0–M5 are done.
-- **Works now:** everything required except the docs. The DB build, the independent expected values, and the read-only SQL tool (4 layers). The full investigation loop runs with live/replay/scripted clients, plus citation tokens, app verification, 5 labeled simulations and the CLI (`python -m investigator ask|show|list|scenarios|serve`).
+- **Milestone in progress:** none. M0–M6 are done, and every required deliverable is in the repo (see README → Repository map). New work = features or the optional items in Next steps.
+- **Works now:** everything required. The DB build, the independent expected values, and the read-only SQL tool (4 layers). The full investigation loop runs with live/replay/scripted clients, plus citation tokens, app verification, 5 labeled simulations and the CLI (`python -m investigator ask|show|list|scenarios|serve`).
 - **Tests:** 91 passing, 0 skipped (offline). `scripts/run_checks.py`: **5/5 checks PASS** (82 assertions) → CHECK_RESULTS.md.
-- **UI:** `python -m investigator serve` → http://127.0.0.1:8000. Checked by headless-Chrome screenshots in light and dark mode.
+- **UI:** `python -m investigator serve` → http://127.0.0.1:8000. Checked by headless-Chrome screenshots in light and dark mode, and again with the real recorded investigation (`docs/screenshots/investigation.png`).
+- **Docs:** README.md (setup, how it works, architecture, guardrails, model config, data + 8 ambiguities, checks, replay, walkthroughs, limitations, time), PRESENTATION.md, LLM_USAGE.md, ai-workflow/{manifest.json, README.md, .env.example, claude-code/ snapshots}, docs/STARTER_PACK_README.md (original pack README).
 - **Live LLM recordings:** 3 real investigations with prompt **v2** in `reports/` (main-extended, followup-segments, main-seed; all `complete_with_warnings`, each warning = the word "two" for O3's two refunds) + 18 real responses in `replays/`. All replay without a key (CLI, web, check 5). The first (v1) recording is archived in `docs/evidence/first-recording-2026-12-18/` with a README of what failed.
 - **`.env`** exists with `LLM_API_KEY` (gitignored). The user first pasted the bare key; it was prefixed with `LLM_API_KEY=` without printing it.
 
@@ -20,7 +21,7 @@
 | 3 | LLM loop + replay recording (real calls) | done (prompt v2) |
 | 4 | UI + report export | done |
 | 5 | 5 demonstration checks + CHECK_RESULTS.md | done (5/5 PASS) |
-| 6 | Docs (README, PRESENTATION, LLM_USAGE, ai-workflow) | todo |
+| 6 | Docs (README, PRESENTATION, LLM_USAGE, ai-workflow) | done |
 
 ## Decisions log (why things are the way they are)
 | Date | Decision | Reason |
@@ -35,6 +36,7 @@
 | 2026-12-18 | Archive the failed v1 recording in `docs/evidence/` instead of deleting it | Honest evidence for LLM_USAGE.md; replay only reads `replays/`, so it cannot affect results. |
 
 ## Change log (newest first)
+- **2026-12-18 M6 docs:** New README.md (the pack README moved to docs/STARTER_PACK_README.md), PRESENTATION.md, LLM_USAGE.md; ai-workflow templates renamed to manifest.json + README.md and completed (9 categories, 13 records; sanitized user settings + plan snapshot in ai-workflow/claude-code/); ai-workflow/.env.example lists the real names; README screenshot of the real investigation. Every documented command was run first (replay main/seed/follow-up via CLI, replay miss, simulations). Corrections made while writing: the README first claimed the statement check scans for write keywords (it does not; the authorizer stops `WITH … DELETE`), and the NULL count / false-positive history was corrected after re-checking the archived reports. Link, env-name and manifest-path checks pass.
 - **2026-12-18 M3 recording + M5 results:** The first live recording (prompt v1) surfaced 4 problems: (1) `{{Q1.net_change_cents}}` cited LAG's NULL row 0, so the accepted report said "fell by NULL"; (2) "negative for C4 ({{Q5.net_cents[0]}})" showed C9's value; (3) the follow-up's `submit_report` was cut off at `max_tokens` 2000 three times and failed; (4) a validator bug rejected "September 2026." (year before a full stop). Fixes: `references.py` rejects NULL cells and rows whose record ID (RF/O/C) doesn't match the ID named just before the token (trailing-subject rule, so "O2 and O4 … respectively" passes; a first, stricter version had false positives on real text and was refined before re-recording); year rule allows trailing `.`/`,`; `agent.py` sends a truncation-specific repair on `finish_reason=length`; `ScriptedClient` steps can set `_finish`; default `max_tokens` 8000; `prompts/system_v2.md` + `PROMPT_VERSION="v2"`. +6 tests from the real failures. Re-recorded: 3/3 complete_with_warnings, the v2 seed run hit the NULL rule live and self-repaired. All reports checked by hand against the reference values. `run_checks.py`: 5/5 PASS.
 - **2026-12-18 M5 (code):** `investigator/checks.py` (5 checks as expected-vs-observed rows, using saved real reports, replay and simulations), `tests/reference/reference_cases.json`, `tests/test_checks.py` (+ a meta-test that check 4 fails if the checksum changes), `scripts/run_checks.py` → CHECK_RESULTS.md. `record_replays.py` now stores the request settings in `reports/index.json` so replay rebuilds identical requests. Check 4 passes. Fixed a sloppy keyword derivation (`"gross".rstrip("s")`) → explicit map.
 - **2026-12-18 M4:** `investigator/web.py` (FastAPI: config, list, ask, get, export.md/json) + `static/{index.html,style.css,app.js}` (one page: ask + example and recorded chips, labeled simulation picker, status banner, budget meter, answer with clickable citation chips, KPI row + SVG bridge chart + change table, facts, "Not supported by the data" box, segment table, assumptions/definitions, limitations/warnings, query inspector, investigation log, follow-up, reproduce). Chart follows the dataviz skill (diverging blue/red pair validated for CVD in light and dark, 24px bars, 4px data-end, hairline grid, legend + direct labels, tooltip + keyboard focus, table twin). Screenshot review caught and fixed: `hidden` overridden by `display:flex`, bold subtitles, auto-scroll hiding the header, a literal "null" in the header, and a Cascadia ligature rendering SQL `>=` as `≥`. Agent/config now show the DB as a repo-relative path (both DB files are named seed.sqlite). Added `tests/test_web.py`.
@@ -50,9 +52,8 @@
 - All three saved reports are `complete_with_warnings` because the model typed "two" (O3's two refunds) instead of citing a count. That is correct and shown for human review.
 
 ## Next steps
-1. M6 docs: README.md (replace the pack README; keep it as docs/STARTER_PACK_README.md), PRESENTATION.md, LLM_USAGE.md (use the v1→v2 failures above as real correction examples), ai-workflow/manifest.json + README.md (from templates), update ai-workflow/.env.example to the real variable names.
-2. Final pass: re-run pytest + `scripts/run_checks.py`, update this file, commit.
-3. Optional (only if time remains): flag segment-name/row mismatches; a "verify prose" warning for comparisons of a change with a level.
+1. (User) Review the docs and the three reports in `reports/`; decide whether to push the repo anywhere (nothing has been pushed).
+2. Optional improvements (budget left ≈ 1.25 h): (a) row/ID rule for segment names (`small`/`large`); (b) a review warning when a sentence compares a `*_change_cents` token with a level token; (c) add "one" to number-word warnings only in "one refund/order" phrases; (d) a project hook running pytest before commits. Any prompt change → bump PROMPT_VERSION, re-record, re-run checks, update docs (README, LLM_USAGE, ai-workflow/manifest.json).
 
 ## Time log (8-hour budget)
 | Milestone | Approx. time |
@@ -64,3 +65,5 @@
 | M4 UI + export | 1.25 h |
 | M5 checks (code) | 0.5 h |
 | M3 live recording + fixes + M5 results | 0.75 h |
+| M6 docs | 0.75 h |
+| **Total (estimate)** | **≈ 6.75 h** |

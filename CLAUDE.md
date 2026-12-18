@@ -54,7 +54,7 @@ A Provectus Junior AI Engineer take-home (Alternative D, "Business Data Investig
 3. Add or extend tests in `tests/`. Run `.venv/Scripts/python -m pytest` and keep everything green.
 4. If you touched the prompt, tool schemas or model params: bump `PROMPT_VERSION`, re-record replays live, and re-run `scripts/run_checks.py`.
 5. If you changed data: rebuild the DB, recompute expected values **by hand**, and update `tests/reference/` and `data/DATA.md` deliberately.
-6. Update README.md if behavior or commands changed.
+6. Update README.md if behavior or commands changed. If you changed the prompt, tools, model settings or AI tooling, also update LLM_USAGE.md and `ai-workflow/manifest.json` + `ai-workflow/README.md`.
 7. **Always** append a dated entry to the PROJECT_STATUS.md change log and update its status and next-steps sections.
 8. Commit only when the user asks (end messages with the Co-Authored-By trailer).
 

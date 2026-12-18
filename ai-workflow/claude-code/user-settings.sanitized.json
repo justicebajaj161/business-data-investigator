@@ -1,0 +1,9 @@
+{
+  "_note": "Applicable sections of the user-level ~/.claude/settings.json used during this exercise. Omitted keys (not relevant to the exercise, values not copied): theme, autoUpdatesChannel. No credentials are stored in this file.",
+  "model": "opus",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "xhigh"
+    }
+  }
+}
