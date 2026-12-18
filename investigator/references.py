@@ -2,6 +2,7 @@
 
 The model writes {{Q2.net_cents}} or {{Q2.net_cents[1]}} instead of typing numbers. This module
   * resolves each token to the exact cell of that executed, successful query,
+  * rejects NULL cells and rows that belong to a different record than the ID named just before the token,
   * renders it (cents shown as "53,000 cents ($530.00)"),
   * rejects text that still contains bare numbers (other than ISO dates, years and record IDs),
   * flags number words and causal language as warnings for human review.
@@ -25,10 +26,12 @@ _ALLOWED_DIGIT_PATTERNS = [
     re.compile(r"\b\d{4}-\d{2}-\d{2}\b"),   # 2026-09-01
     re.compile(r"\b\d{4}-\d{2}\b"),          # 2026-09
     # A year 2020-2039, never next to a currency or unit, so "2000 cents" or "$2026" still count as typed figures.
-    re.compile(r"(?<![$\d,.])\b20[23]\d\b(?![\d,.]|\s*(?:cents?|¢|usd|dollars?)\b)", re.IGNORECASE),
+    # ("2026," and "2026." at the end of a clause are fine; "2026.5" and "2026,500" are not.)
+    re.compile(r"(?<![$\d,.])\b20[23]\d\b(?!\d|[.,]\d|\s*(?:cents?|¢|usd|dollars?)\b)", re.IGNORECASE),
     re.compile(r"\b(?:RF|O|C|Q|P|V)\d+\b"),  # record / query IDs
 ]
 _DIGIT_RE = re.compile(r"[-+]?\$?\d[\d,]*(?:\.\d+)?%?")
+_RECORD_ID_RE = re.compile(r"\b(RF|O|C)(\d+)\b")  # refund / order / customer IDs as they appear in the data
 
 NUMBER_WORDS = re.compile(
     r"\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twice|double[sd]?|tripled?|half|"
@@ -92,6 +95,7 @@ def resolve(template: str, results: dict[str, QueryOutcome]) -> Rendered:
     parts: list[str] = []
     pos = 0
     for m in TOKEN_RE.finditer(template):
+        pos_before = pos  # text between the previous token and this one (used for the row/ID check)
         if m.start() > pos:
             literal = template[pos:m.start()]
             parts.append(literal)
@@ -108,6 +112,13 @@ def resolve(template: str, results: dict[str, QueryOutcome]) -> Rendered:
             problem = f"{m.group(0)}: {qid} has no column {column!r} (columns: {', '.join(outcome.columns)})"
         elif row >= len(outcome.rows):
             problem = f"{m.group(0)}: {qid} has only {len(outcome.rows)} row(s); row index {row} is out of range"
+        elif outcome.rows[row][outcome.columns.index(column)] is None:
+            col = outcome.columns.index(column)
+            non_null = [i for i, r in enumerate(outcome.rows) if r[col] is not None]
+            problem = (f"{m.group(0)}: {qid}.{column} is NULL in row {row}, so it cannot be cited"
+                       + (f"; non-NULL rows: {non_null[:10]}" if non_null else ""))
+        else:
+            problem = _row_id_mismatch(m.group(0), template[pos_before:m.start()], outcome, row)
         if problem:
             rendered.problems.append(problem)
             parts.append(m.group(0))
@@ -126,6 +137,32 @@ def resolve(template: str, results: dict[str, QueryOutcome]) -> Rendered:
     rendered.text = "".join(parts)
     rendered.problems.extend(bare_number_problems(template))
     return rendered
+
+
+def _row_id_mismatch(token: str, preceding_text: str, outcome: QueryOutcome, row: int) -> str | None:
+    """Catch a cited row that belongs to a different record than the one named right before the token.
+
+    Example (from a real run): "negative for C4 ({{Q5.net_cents[0]}})" where row 0 of Q5 is customer C9.
+    The subject is the trailing run of IDs of the last-named kind since the previous token: "RF5 ({{..[0]}} on order
+    O15, customer C4), RF6 ({{..[1]}}" -> [RF6]; "O2 and O4 had {{..[1]}} and {{..[3]}} respectively" -> [O2, O4] (the
+    row must match one of them). If the row carries no ID of that kind (an aggregate row) nothing is compared.
+    """
+    ids = [(prefix, f"{prefix}{number}") for prefix, number in _RECORD_ID_RE.findall(preceding_text)]
+    if not ids:
+        return None
+    kind = ids[-1][0]
+    subject: list[str] = []
+    for prefix, rid in reversed(ids):
+        if prefix != kind:
+            break
+        subject.insert(0, rid)
+    in_row = [v for v in outcome.rows[row] if isinstance(v, str) and (m := _RECORD_ID_RE.fullmatch(v)) and m.group(1) == kind]
+    if not in_row or set(subject) & set(in_row):
+        return None
+    matching = {rid: [i for i, r in enumerate(outcome.rows) if rid in r][:10] for rid in dict.fromkeys(subject)}
+    shown = ", ".join(f"{c}={v}" for c, v in zip(outcome.columns, outcome.rows[row]) if isinstance(v, str))
+    return (f"{token} is cited right after {' / '.join(dict.fromkeys(subject))}, but row {row} of that query is "
+            f"({shown}); rows for {'those IDs' if len(matching) > 1 else 'that ID'}: {matching}. Check the row index.")
 
 
 def bare_number_problems(template: str) -> list[str]:

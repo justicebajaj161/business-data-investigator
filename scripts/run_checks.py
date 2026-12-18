@@ -56,7 +56,7 @@ def main() -> int:
         f"- Expected values: `tests/reference/expected_extended.json` (hand-verified, see `data/DATA.md`) and the supplied "
         f"`tasks/data/expected-seed-results.json`. They are never derived from app output.",
         f"- Observed values: saved real investigations in `reports/` ({recorded}), replayed without an API key from "
-        f"`replays/`; checks 4 also uses SIMULATED scripted runs (labeled as such).",
+        f"`replays/`; check 4 also uses SIMULATED scripted runs (labeled as such).",
         f"- Final DB `data/seed.sqlite` sha256 `{database_checksum(FINAL_DB)[:16]}...`; app prompt version `{PROMPT_VERSION}`.",
         "- Case definitions: `tests/reference/reference_cases.json`. The same checks run in `pytest` (`tests/test_checks.py`).",
         "",

@@ -1,0 +1,2244 @@
+{
+ "id": "20261218-210209-why-did-net-sales-fall-from-august-to-se-cd99d6",
+ "question": "Why did net sales fall from August to September?",
+ "parent_id": null,
+ "created_at": "2026-12-18T21:01:53+00:00",
+ "status": "complete",
+ "status_reason": null,
+ "simulation": null,
+ "meta": {
+  "app_version": "1.0.0",
+  "labels": [
+   "real"
+  ],
+  "prompt_version": "v1",
+  "settings": {
+   "llm_mode": "live",
+   "provider_host": "api.deepseek.com",
+   "model": "deepseek-flash",
+   "temperature": 0.0,
+   "max_tokens": 2000,
+   "extra_body": {
+    "thinking": {
+     "type": "disabled"
+    }
+   },
+   "api_key_set": true,
+   "db_file": "data/seed.sqlite",
+   "max_query_attempts": 6,
+   "sql_timeout_s": 2.0,
+   "max_result_rows": 200
+  },
+  "db_file": "data/seed.sqlite",
+  "db_sha256": "114511e6bc4e93fd12221ef1f08c573eb36ca0b76923e5e49a1d1fa7a71574d0",
+  "row_counts": {
+   "customers": 10,
+   "orders": 30,
+   "refunds": 8
+  },
+  "coverage": {
+   "first_order_date": "2026-07-03",
+   "last_order_date": "2026-10-09",
+   "orders": 30,
+   "first_refund_date": "2026-07-25",
+   "last_refund_date": "2026-10-01",
+   "refunds": 8,
+   "customers": 10
+  }
+ },
+ "budget": {
+  "limit": 6,
+  "used": 5
+ },
+ "definitions": [
+  "Gross sales for a period = SUM(orders.amount_cents) for orders whose order_date falls in the period.",
+  "Refunds for a period = SUM(refunds.amount_cents) for refunds whose refund_date falls in the period (a refund can belong to an order placed in an earlier period).",
+  "Net sales = gross sales - refunds, for the same period.",
+  "Periods are UTC calendar dates and half-open: start date included, end date excluded (date >= start AND date < end_exclusive).",
+  "All money is integer USD cents. Never use floating-point arithmetic, division or ROUND on money.",
+  "Aggregate orders and refunds separately (e.g. in separate CTEs or subqueries) and only then combine the totals. Never sum order amounts over a join with refunds: an order with several refunds would be counted several times.",
+  "A refund is assigned to the segment of the customer on the original order (refunds -> orders -> customers).",
+  "The records contain amounts and dates only. They do not record why a customer requested a refund."
+ ],
+ "standard_assumptions": [
+  "Dates are stored as date-only text (YYYY-MM-DD) without a time zone; they are treated as UTC calendar dates.",
+  "A month is the half-open calendar period [YYYY-MM-01, first day of the next month).",
+  "Each customer has a single current segment and there is no segment history, so 'segment on the original order' uses the segment of the order's customer.",
+  "Amounts are integer USD cents; dollar values are shown for readability only."
+ ],
+ "report": {
+  "periods": [
+   {
+    "label": "August 2026",
+    "start": "2026-08-01",
+    "end_exclusive": "2026-09-01"
+   },
+   {
+    "label": "September 2026",
+    "start": "2026-09-01",
+    "end_exclusive": "2026-10-01"
+   }
+  ],
+  "headline": {
+   "template": "Net sales fell from August to September 2026 by {{Q1.net_change_cents|abs}} even though gross sales rose by {{Q1.gross_change_cents}}: refunds jumped by {{Q1.refunds_change_cents}}, driven by the small segment, where {{Q2.refunds_from_prior_period_orders_cents[1]}} of September refunds were on orders placed before September.",
+   "text": "Net sales fell from August to September 2026 by NULL even though gross sales rose by NULL: refunds jumped by NULL, driven by the small segment, where 5,000 cents ($50.00) of September refunds were on orders placed before September.",
+   "segments": [
+    {
+     "type": "text",
+     "text": "Net sales fell from August to September 2026 by "
+    },
+    {
+     "type": "ref",
+     "query_id": "Q1",
+     "column": "net_change_cents",
+     "row": 0,
+     "value": null,
+     "abs": true,
+     "display": "NULL"
+    },
+    {
+     "type": "text",
+     "text": " even though gross sales rose by "
+    },
+    {
+     "type": "ref",
+     "query_id": "Q1",
+     "column": "gross_change_cents",
+     "row": 0,
+     "value": null,
+     "abs": false,
+     "display": "NULL"
+    },
+    {
+     "type": "text",
+     "text": ": refunds jumped by "
+    },
+    {
+     "type": "ref",
+     "query_id": "Q1",
+     "column": "refunds_change_cents",
+     "row": 0,
+     "value": null,
+     "abs": false,
+     "display": "NULL"
+    },
+    {
+     "type": "text",
+     "text": ", driven by the small segment, where "
+    },
+    {
+     "type": "ref",
+     "query_id": "Q2",
+     "column": "refunds_from_prior_period_orders_cents",
+     "row": 1,
+     "value": 5000,
+     "abs": false,
+     "display": "5,000 cents ($50.00)"
+    },
+    {
+     "type": "text",
+     "text": " of September refunds were on orders placed before September."
+    }
+   ],
+   "citations": [
+    {
+     "token": "{{Q1.net_change_cents|abs}}",
+     "query_id": "Q1",
+     "column": "net_change_cents",
+     "row": 0,
+     "value": null,
+     "display": "NULL",
+     "absolute": true
+    },
+    {
+     "token": "{{Q1.gross_change_cents}}",
+     "query_id": "Q1",
+     "column": "gross_change_cents",
+     "row": 0,
+     "value": null,
+     "display": "NULL",
+     "absolute": false
+    },
+    {
+     "token": "{{Q1.refunds_change_cents}}",
+     "query_id": "Q1",
+     "column": "refunds_change_cents",
+     "row": 0,
+     "value": null,
+     "display": "NULL",
+     "absolute": false
+    },
+    {
+     "token": "{{Q2.refunds_from_prior_period_orders_cents[1]}}",
+     "query_id": "Q2",
+     "column": "refunds_from_prior_period_orders_cents",
+     "row": 1,
+     "value": 5000,
+     "display": "5,000 cents ($50.00)",
+     "absolute": false
+    }
+   ]
+  },
+  "observed_facts": [
+   {
+    "template": "August 2026: gross sales {{Q1.gross_cents[0]}} on {{Q1.order_count[0]}} orders, refunds {{Q1.refunds_cents[0]}} on {{Q1.refund_count[0]}} refund, net sales {{Q1.net_cents[0]}}.",
+    "text": "August 2026: gross sales 54,000 cents ($540.00) on 9 orders, refunds 1,000 cents ($10.00) on 1 refund, net sales 53,000 cents ($530.00).",
+    "segments": [
+     {
+      "type": "text",
+      "text": "August 2026: gross sales "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q1",
+      "column": "gross_cents",
+      "row": 0,
+      "value": 54000,
+      "abs": false,
+      "display": "54,000 cents ($540.00)"
+     },
+     {
+      "type": "text",
+      "text": " on "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q1",
+      "column": "order_count",
+      "row": 0,
+      "value": 9,
+      "abs": false,
+      "display": "9"
+     },
+     {
+      "type": "text",
+      "text": " orders, refunds "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q1",
+      "column": "refunds_cents",
+      "row": 0,
+      "value": 1000,
+      "abs": false,
+      "display": "1,000 cents ($10.00)"
+     },
+     {
+      "type": "text",
+      "text": " on "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q1",
+      "column": "refund_count",
+      "row": 0,
+      "value": 1,
+      "abs": false,
+      "display": "1"
+     },
+     {
+      "type": "text",
+      "text": " refund, net sales "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q1",
+      "column": "net_cents",
+      "row": 0,
+      "value": 53000,
+      "abs": false,
+      "display": "53,000 cents ($530.00)"
+     },
+     {
+      "type": "text",
+      "text": "."
+     }
+    ],
+    "citations": [
+     {
+      "token": "{{Q1.gross_cents[0]}}",
+      "query_id": "Q1",
+      "column": "gross_cents",
+      "row": 0,
+      "value": 54000,
+      "display": "54,000 cents ($540.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q1.order_count[0]}}",
+      "query_id": "Q1",
+      "column": "order_count",
+      "row": 0,
+      "value": 9,
+      "display": "9",
+      "absolute": false
+     },
+     {
+      "token": "{{Q1.refunds_cents[0]}}",
+      "query_id": "Q1",
+      "column": "refunds_cents",
+      "row": 0,
+      "value": 1000,
+      "display": "1,000 cents ($10.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q1.refund_count[0]}}",
+      "query_id": "Q1",
+      "column": "refund_count",
+      "row": 0,
+      "value": 1,
+      "display": "1",
+      "absolute": false
+     },
+     {
+      "token": "{{Q1.net_cents[0]}}",
+      "query_id": "Q1",
+      "column": "net_cents",
+      "row": 0,
+      "value": 53000,
+      "display": "53,000 cents ($530.00)",
+      "absolute": false
+     }
+    ],
+    "query_ids": [
+     "Q1"
+    ]
+   },
+   {
+    "template": "September 2026: gross sales {{Q1.gross_cents[1]}} on {{Q1.order_count[1]}} orders, refunds {{Q1.refunds_cents[1]}} on {{Q1.refund_count[1]}} refunds, net sales {{Q1.net_cents[1]}}.",
+    "text": "September 2026: gross sales 55,500 cents ($555.00) on 11 orders, refunds 10,000 cents ($100.00) on 5 refunds, net sales 45,500 cents ($455.00).",
+    "segments": [
+     {
+      "type": "text",
+      "text": "September 2026: gross sales "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q1",
+      "column": "gross_cents",
+      "row": 1,
+      "value": 55500,
+      "abs": false,
+      "display": "55,500 cents ($555.00)"
+     },
+     {
+      "type": "text",
+      "text": " on "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q1",
+      "column": "order_count",
+      "row": 1,
+      "value": 11,
+      "abs": false,
+      "display": "11"
+     },
+     {
+      "type": "text",
+      "text": " orders, refunds "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q1",
+      "column": "refunds_cents",
+      "row": 1,
+      "value": 10000,
+      "abs": false,
+      "display": "10,000 cents ($100.00)"
+     },
+     {
+      "type": "text",
+      "text": " on "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q1",
+      "column": "refund_count",
+      "row": 1,
+      "value": 5,
+      "abs": false,
+      "display": "5"
+     },
+     {
+      "type": "text",
+      "text": " refunds, net sales "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q1",
+      "column": "net_cents",
+      "row": 1,
+      "value": 45500,
+      "abs": false,
+      "display": "45,500 cents ($455.00)"
+     },
+     {
+      "type": "text",
+      "text": "."
+     }
+    ],
+    "citations": [
+     {
+      "token": "{{Q1.gross_cents[1]}}",
+      "query_id": "Q1",
+      "column": "gross_cents",
+      "row": 1,
+      "value": 55500,
+      "display": "55,500 cents ($555.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q1.order_count[1]}}",
+      "query_id": "Q1",
+      "column": "order_count",
+      "row": 1,
+      "value": 11,
+      "display": "11",
+      "absolute": false
+     },
+     {
+      "token": "{{Q1.refunds_cents[1]}}",
+      "query_id": "Q1",
+      "column": "refunds_cents",
+      "row": 1,
+      "value": 10000,
+      "display": "10,000 cents ($100.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q1.refund_count[1]}}",
+      "query_id": "Q1",
+      "column": "refund_count",
+      "row": 1,
+      "value": 5,
+      "display": "5",
+      "absolute": false
+     },
+     {
+      "token": "{{Q1.net_cents[1]}}",
+      "query_id": "Q1",
+      "column": "net_cents",
+      "row": 1,
+      "value": 45500,
+      "display": "45,500 cents ($455.00)",
+      "absolute": false
+     }
+    ],
+    "query_ids": [
+     "Q1"
+    ]
+   },
+   {
+    "template": "Month over month, gross sales changed by {{Q1.gross_change_cents}}, refunds changed by {{Q1.refunds_change_cents}}, and net sales changed by {{Q1.net_change_cents}}.",
+    "text": "Month over month, gross sales changed by NULL, refunds changed by NULL, and net sales changed by NULL.",
+    "segments": [
+     {
+      "type": "text",
+      "text": "Month over month, gross sales changed by "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q1",
+      "column": "gross_change_cents",
+      "row": 0,
+      "value": null,
+      "abs": false,
+      "display": "NULL"
+     },
+     {
+      "type": "text",
+      "text": ", refunds changed by "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q1",
+      "column": "refunds_change_cents",
+      "row": 0,
+      "value": null,
+      "abs": false,
+      "display": "NULL"
+     },
+     {
+      "type": "text",
+      "text": ", and net sales changed by "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q1",
+      "column": "net_change_cents",
+      "row": 0,
+      "value": null,
+      "abs": false,
+      "display": "NULL"
+     },
+     {
+      "type": "text",
+      "text": "."
+     }
+    ],
+    "citations": [
+     {
+      "token": "{{Q1.gross_change_cents}}",
+      "query_id": "Q1",
+      "column": "gross_change_cents",
+      "row": 0,
+      "value": null,
+      "display": "NULL",
+      "absolute": false
+     },
+     {
+      "token": "{{Q1.refunds_change_cents}}",
+      "query_id": "Q1",
+      "column": "refunds_change_cents",
+      "row": 0,
+      "value": null,
+      "display": "NULL",
+      "absolute": false
+     },
+     {
+      "token": "{{Q1.net_change_cents}}",
+      "query_id": "Q1",
+      "column": "net_change_cents",
+      "row": 0,
+      "value": null,
+      "display": "NULL",
+      "absolute": false
+     }
+    ],
+    "query_ids": [
+     "Q1"
+    ]
+   },
+   {
+    "template": "Refunds by segment: August small segment {{Q2.refunds_cents[0]}} on {{Q2.refund_count[0]}} refund; September small segment {{Q2.refunds_cents[1]}} on {{Q2.refund_count[1]}} refunds and September large segment {{Q2.refunds_cents[2]}} on {{Q2.refund_count[2]}} refund.",
+    "text": "Refunds by segment: August small segment 1,000 cents ($10.00) on 1 refund; September small segment 8,000 cents ($80.00) on 4 refunds and September large segment 2,000 cents ($20.00) on 1 refund.",
+    "segments": [
+     {
+      "type": "text",
+      "text": "Refunds by segment: August small segment "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q2",
+      "column": "refunds_cents",
+      "row": 0,
+      "value": 1000,
+      "abs": false,
+      "display": "1,000 cents ($10.00)"
+     },
+     {
+      "type": "text",
+      "text": " on "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q2",
+      "column": "refund_count",
+      "row": 0,
+      "value": 1,
+      "abs": false,
+      "display": "1"
+     },
+     {
+      "type": "text",
+      "text": " refund; September small segment "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q2",
+      "column": "refunds_cents",
+      "row": 1,
+      "value": 8000,
+      "abs": false,
+      "display": "8,000 cents ($80.00)"
+     },
+     {
+      "type": "text",
+      "text": " on "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q2",
+      "column": "refund_count",
+      "row": 1,
+      "value": 4,
+      "abs": false,
+      "display": "4"
+     },
+     {
+      "type": "text",
+      "text": " refunds and September large segment "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q2",
+      "column": "refunds_cents",
+      "row": 2,
+      "value": 2000,
+      "abs": false,
+      "display": "2,000 cents ($20.00)"
+     },
+     {
+      "type": "text",
+      "text": " on "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q2",
+      "column": "refund_count",
+      "row": 2,
+      "value": 1,
+      "abs": false,
+      "display": "1"
+     },
+     {
+      "type": "text",
+      "text": " refund."
+     }
+    ],
+    "citations": [
+     {
+      "token": "{{Q2.refunds_cents[0]}}",
+      "query_id": "Q2",
+      "column": "refunds_cents",
+      "row": 0,
+      "value": 1000,
+      "display": "1,000 cents ($10.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q2.refund_count[0]}}",
+      "query_id": "Q2",
+      "column": "refund_count",
+      "row": 0,
+      "value": 1,
+      "display": "1",
+      "absolute": false
+     },
+     {
+      "token": "{{Q2.refunds_cents[1]}}",
+      "query_id": "Q2",
+      "column": "refunds_cents",
+      "row": 1,
+      "value": 8000,
+      "display": "8,000 cents ($80.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q2.refund_count[1]}}",
+      "query_id": "Q2",
+      "column": "refund_count",
+      "row": 1,
+      "value": 4,
+      "display": "4",
+      "absolute": false
+     },
+     {
+      "token": "{{Q2.refunds_cents[2]}}",
+      "query_id": "Q2",
+      "column": "refunds_cents",
+      "row": 2,
+      "value": 2000,
+      "display": "2,000 cents ($20.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q2.refund_count[2]}}",
+      "query_id": "Q2",
+      "column": "refund_count",
+      "row": 2,
+      "value": 1,
+      "display": "1",
+      "absolute": false
+     }
+    ],
+    "query_ids": [
+     "Q2"
+    ]
+   },
+   {
+    "template": "Of September's small-segment refunds, {{Q2.refunds_from_prior_period_orders_cents[1]}} came from orders placed before 2026-09-01 and {{Q2.refunds_from_same_period_orders_cents[1]}} from orders placed in September; the August small-segment refund was entirely from a same-period order ({{Q2.refunds_from_same_period_orders_cents[0]}}).",
+    "text": "Of September's small-segment refunds, 5,000 cents ($50.00) came from orders placed before 2026-09-01 and 3,000 cents ($30.00) from orders placed in September; the August small-segment refund was entirely from a same-period order (1,000 cents ($10.00)).",
+    "segments": [
+     {
+      "type": "text",
+      "text": "Of September's small-segment refunds, "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q2",
+      "column": "refunds_from_prior_period_orders_cents",
+      "row": 1,
+      "value": 5000,
+      "abs": false,
+      "display": "5,000 cents ($50.00)"
+     },
+     {
+      "type": "text",
+      "text": " came from orders placed before 2026-09-01 and "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q2",
+      "column": "refunds_from_same_period_orders_cents",
+      "row": 1,
+      "value": 3000,
+      "abs": false,
+      "display": "3,000 cents ($30.00)"
+     },
+     {
+      "type": "text",
+      "text": " from orders placed in September; the August small-segment refund was entirely from a same-period order ("
+     },
+     {
+      "type": "ref",
+      "query_id": "Q2",
+      "column": "refunds_from_same_period_orders_cents",
+      "row": 0,
+      "value": 1000,
+      "abs": false,
+      "display": "1,000 cents ($10.00)"
+     },
+     {
+      "type": "text",
+      "text": ")."
+     }
+    ],
+    "citations": [
+     {
+      "token": "{{Q2.refunds_from_prior_period_orders_cents[1]}}",
+      "query_id": "Q2",
+      "column": "refunds_from_prior_period_orders_cents",
+      "row": 1,
+      "value": 5000,
+      "display": "5,000 cents ($50.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q2.refunds_from_same_period_orders_cents[1]}}",
+      "query_id": "Q2",
+      "column": "refunds_from_same_period_orders_cents",
+      "row": 1,
+      "value": 3000,
+      "display": "3,000 cents ($30.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q2.refunds_from_same_period_orders_cents[0]}}",
+      "query_id": "Q2",
+      "column": "refunds_from_same_period_orders_cents",
+      "row": 0,
+      "value": 1000,
+      "display": "1,000 cents ($10.00)",
+      "absolute": false
+     }
+    ],
+    "query_ids": [
+     "Q2"
+    ]
+   },
+   {
+    "template": "Gross sales by segment: August large {{Q3.gross_cents[0]}} on {{Q3.order_count[0]}} orders and small {{Q3.gross_cents[1]}} on {{Q3.order_count[1]}} orders; September large {{Q3.gross_cents[2]}} on {{Q3.order_count[2]}} orders and small {{Q3.gross_cents[3]}} on {{Q3.order_count[3]}} orders.",
+    "text": "Gross sales by segment: August large 36,000 cents ($360.00) on 4 orders and small 18,000 cents ($180.00) on 5 orders; September large 36,500 cents ($365.00) on 4 orders and small 19,000 cents ($190.00) on 7 orders.",
+    "segments": [
+     {
+      "type": "text",
+      "text": "Gross sales by segment: August large "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q3",
+      "column": "gross_cents",
+      "row": 0,
+      "value": 36000,
+      "abs": false,
+      "display": "36,000 cents ($360.00)"
+     },
+     {
+      "type": "text",
+      "text": " on "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q3",
+      "column": "order_count",
+      "row": 0,
+      "value": 4,
+      "abs": false,
+      "display": "4"
+     },
+     {
+      "type": "text",
+      "text": " orders and small "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q3",
+      "column": "gross_cents",
+      "row": 1,
+      "value": 18000,
+      "abs": false,
+      "display": "18,000 cents ($180.00)"
+     },
+     {
+      "type": "text",
+      "text": " on "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q3",
+      "column": "order_count",
+      "row": 1,
+      "value": 5,
+      "abs": false,
+      "display": "5"
+     },
+     {
+      "type": "text",
+      "text": " orders; September large "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q3",
+      "column": "gross_cents",
+      "row": 2,
+      "value": 36500,
+      "abs": false,
+      "display": "36,500 cents ($365.00)"
+     },
+     {
+      "type": "text",
+      "text": " on "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q3",
+      "column": "order_count",
+      "row": 2,
+      "value": 4,
+      "abs": false,
+      "display": "4"
+     },
+     {
+      "type": "text",
+      "text": " orders and small "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q3",
+      "column": "gross_cents",
+      "row": 3,
+      "value": 19000,
+      "abs": false,
+      "display": "19,000 cents ($190.00)"
+     },
+     {
+      "type": "text",
+      "text": " on "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q3",
+      "column": "order_count",
+      "row": 3,
+      "value": 7,
+      "abs": false,
+      "display": "7"
+     },
+     {
+      "type": "text",
+      "text": " orders."
+     }
+    ],
+    "citations": [
+     {
+      "token": "{{Q3.gross_cents[0]}}",
+      "query_id": "Q3",
+      "column": "gross_cents",
+      "row": 0,
+      "value": 36000,
+      "display": "36,000 cents ($360.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q3.order_count[0]}}",
+      "query_id": "Q3",
+      "column": "order_count",
+      "row": 0,
+      "value": 4,
+      "display": "4",
+      "absolute": false
+     },
+     {
+      "token": "{{Q3.gross_cents[1]}}",
+      "query_id": "Q3",
+      "column": "gross_cents",
+      "row": 1,
+      "value": 18000,
+      "display": "18,000 cents ($180.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q3.order_count[1]}}",
+      "query_id": "Q3",
+      "column": "order_count",
+      "row": 1,
+      "value": 5,
+      "display": "5",
+      "absolute": false
+     },
+     {
+      "token": "{{Q3.gross_cents[2]}}",
+      "query_id": "Q3",
+      "column": "gross_cents",
+      "row": 2,
+      "value": 36500,
+      "display": "36,500 cents ($365.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q3.order_count[2]}}",
+      "query_id": "Q3",
+      "column": "order_count",
+      "row": 2,
+      "value": 4,
+      "display": "4",
+      "absolute": false
+     },
+     {
+      "token": "{{Q3.gross_cents[3]}}",
+      "query_id": "Q3",
+      "column": "gross_cents",
+      "row": 3,
+      "value": 19000,
+      "display": "19,000 cents ($190.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q3.order_count[3]}}",
+      "query_id": "Q3",
+      "column": "order_count",
+      "row": 3,
+      "value": 7,
+      "display": "7",
+      "absolute": false
+     }
+    ],
+    "query_ids": [
+     "Q3"
+    ]
+   },
+   {
+    "template": "The September refunds were RF5 ({{Q4.refund_cents[0]}} on order O15 placed 2026-08-28, customer C4, small), RF6 ({{Q4.refund_cents[1]}} on order O13 placed 2026-08-19, customer C9, small), RF2 ({{Q4.refund_cents[2]}} on order O3 placed 2026-09-05, customer C1, small), RF3 ({{Q4.refund_cents[3]}} on the same order O3, customer C1, small) and RF7 ({{Q4.refund_cents[4]}} on order O20 placed 2026-09-12, customer C7, large).",
+    "text": "The September refunds were RF5 (3,500 cents ($35.00) on order O15 placed 2026-08-28, customer C4, small), RF6 (1,500 cents ($15.00) on order O13 placed 2026-08-19, customer C9, small), RF2 (2,000 cents ($20.00) on order O3 placed 2026-09-05, customer C1, small), RF3 (1,000 cents ($10.00) on the same order O3, customer C1, small) and RF7 (2,000 cents ($20.00) on order O20 placed 2026-09-12, customer C7, large).",
+    "segments": [
+     {
+      "type": "text",
+      "text": "The September refunds were RF5 ("
+     },
+     {
+      "type": "ref",
+      "query_id": "Q4",
+      "column": "refund_cents",
+      "row": 0,
+      "value": 3500,
+      "abs": false,
+      "display": "3,500 cents ($35.00)"
+     },
+     {
+      "type": "text",
+      "text": " on order O15 placed 2026-08-28, customer C4, small), RF6 ("
+     },
+     {
+      "type": "ref",
+      "query_id": "Q4",
+      "column": "refund_cents",
+      "row": 1,
+      "value": 1500,
+      "abs": false,
+      "display": "1,500 cents ($15.00)"
+     },
+     {
+      "type": "text",
+      "text": " on order O13 placed 2026-08-19, customer C9, small), RF2 ("
+     },
+     {
+      "type": "ref",
+      "query_id": "Q4",
+      "column": "refund_cents",
+      "row": 2,
+      "value": 2000,
+      "abs": false,
+      "display": "2,000 cents ($20.00)"
+     },
+     {
+      "type": "text",
+      "text": " on order O3 placed 2026-09-05, customer C1, small), RF3 ("
+     },
+     {
+      "type": "ref",
+      "query_id": "Q4",
+      "column": "refund_cents",
+      "row": 3,
+      "value": 1000,
+      "abs": false,
+      "display": "1,000 cents ($10.00)"
+     },
+     {
+      "type": "text",
+      "text": " on the same order O3, customer C1, small) and RF7 ("
+     },
+     {
+      "type": "ref",
+      "query_id": "Q4",
+      "column": "refund_cents",
+      "row": 4,
+      "value": 2000,
+      "abs": false,
+      "display": "2,000 cents ($20.00)"
+     },
+     {
+      "type": "text",
+      "text": " on order O20 placed 2026-09-12, customer C7, large)."
+     }
+    ],
+    "citations": [
+     {
+      "token": "{{Q4.refund_cents[0]}}",
+      "query_id": "Q4",
+      "column": "refund_cents",
+      "row": 0,
+      "value": 3500,
+      "display": "3,500 cents ($35.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q4.refund_cents[1]}}",
+      "query_id": "Q4",
+      "column": "refund_cents",
+      "row": 1,
+      "value": 1500,
+      "display": "1,500 cents ($15.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q4.refund_cents[2]}}",
+      "query_id": "Q4",
+      "column": "refund_cents",
+      "row": 2,
+      "value": 2000,
+      "display": "2,000 cents ($20.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q4.refund_cents[3]}}",
+      "query_id": "Q4",
+      "column": "refund_cents",
+      "row": 3,
+      "value": 1000,
+      "display": "1,000 cents ($10.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q4.refund_cents[4]}}",
+      "query_id": "Q4",
+      "column": "refund_cents",
+      "row": 4,
+      "value": 2000,
+      "display": "2,000 cents ($20.00)",
+      "absolute": false
+     }
+    ],
+    "query_ids": [
+     "Q4"
+    ]
+   },
+   {
+    "template": "Customer-level net sales in September were negative for C4 ({{Q5.net_cents[0]}}) and low for C9 ({{Q5.net_cents[1]}}), while C7's September net was {{Q5.net_cents[18]}} after a {{Q5.refunds_cents[18]}} refund.",
+    "text": "Customer-level net sales in September were negative for C4 (2,000 cents ($20.00)) and low for C9 (3,000 cents ($30.00)), while C7's September net was 12,000 cents ($120.00) after a 2,000 cents ($20.00) refund.",
+    "segments": [
+     {
+      "type": "text",
+      "text": "Customer-level net sales in September were negative for C4 ("
+     },
+     {
+      "type": "ref",
+      "query_id": "Q5",
+      "column": "net_cents",
+      "row": 0,
+      "value": 2000,
+      "abs": false,
+      "display": "2,000 cents ($20.00)"
+     },
+     {
+      "type": "text",
+      "text": ") and low for C9 ("
+     },
+     {
+      "type": "ref",
+      "query_id": "Q5",
+      "column": "net_cents",
+      "row": 1,
+      "value": 3000,
+      "abs": false,
+      "display": "3,000 cents ($30.00)"
+     },
+     {
+      "type": "text",
+      "text": "), while C7's September net was "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q5",
+      "column": "net_cents",
+      "row": 18,
+      "value": 12000,
+      "abs": false,
+      "display": "12,000 cents ($120.00)"
+     },
+     {
+      "type": "text",
+      "text": " after a "
+     },
+     {
+      "type": "ref",
+      "query_id": "Q5",
+      "column": "refunds_cents",
+      "row": 18,
+      "value": 2000,
+      "abs": false,
+      "display": "2,000 cents ($20.00)"
+     },
+     {
+      "type": "text",
+      "text": " refund."
+     }
+    ],
+    "citations": [
+     {
+      "token": "{{Q5.net_cents[0]}}",
+      "query_id": "Q5",
+      "column": "net_cents",
+      "row": 0,
+      "value": 2000,
+      "display": "2,000 cents ($20.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q5.net_cents[1]}}",
+      "query_id": "Q5",
+      "column": "net_cents",
+      "row": 1,
+      "value": 3000,
+      "display": "3,000 cents ($30.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q5.net_cents[18]}}",
+      "query_id": "Q5",
+      "column": "net_cents",
+      "row": 18,
+      "value": 12000,
+      "display": "12,000 cents ($120.00)",
+      "absolute": false
+     },
+     {
+      "token": "{{Q5.refunds_cents[18]}}",
+      "query_id": "Q5",
+      "column": "refunds_cents",
+      "row": 18,
+      "value": 2000,
+      "display": "2,000 cents ($20.00)",
+      "absolute": false
+     }
+    ],
+    "query_ids": [
+     "Q5"
+    ]
+   }
+  ],
+  "contribution": {
+   "template": "Net sales change = gross sales change minus refunds change: {{Q1.gross_change_cents}} (gross) minus {{Q1.refunds_change_cents}} (refunds) = {{Q1.net_change_cents}} (net). Gross sales rose in both segments (large {{Q3.gross_cents[0]}} to {{Q3.gross_cents[2]}}, small {{Q3.gross_cents[1]}} to {{Q3.gross_cents[3]}}), so the entire net decline comes from refunds: the small segment's refunds went from {{Q2.refunds_cents[0]}} to {{Q2.refunds_cents[1]}} and the large segment added {{Q2.refunds_cents[2]}}. Because {{Q2.refunds_from_prior_period_orders_cents[1]}} of the September small-segment refunds relate to orders placed before September, part of the hit falls on September net without any offsetting September gross.",
+   "text": "Net sales change = gross sales change minus refunds change: NULL (gross) minus NULL (refunds) = NULL (net). Gross sales rose in both segments (large 36,000 cents ($360.00) to 36,500 cents ($365.00), small 18,000 cents ($180.00) to 19,000 cents ($190.00)), so the entire net decline comes from refunds: the small segment's refunds went from 1,000 cents ($10.00) to 8,000 cents ($80.00) and the large segment added 2,000 cents ($20.00). Because 5,000 cents ($50.00) of the September small-segment refunds relate to orders placed before September, part of the hit falls on September net without any offsetting September gross.",
+   "segments": [
+    {
+     "type": "text",
+     "text": "Net sales change = gross sales change minus refunds change: "
+    },
+    {
+     "type": "ref",
+     "query_id": "Q1",
+     "column": "gross_change_cents",
+     "row": 0,
+     "value": null,
+     "abs": false,
+     "display": "NULL"
+    },
+    {
+     "type": "text",
+     "text": " (gross) minus "
+    },
+    {
+     "type": "ref",
+     "query_id": "Q1",
+     "column": "refunds_change_cents",
+     "row": 0,
+     "value": null,
+     "abs": false,
+     "display": "NULL"
+    },
+    {
+     "type": "text",
+     "text": " (refunds) = "
+    },
+    {
+     "type": "ref",
+     "query_id": "Q1",
+     "column": "net_change_cents",
+     "row": 0,
+     "value": null,
+     "abs": false,
+     "display": "NULL"
+    },
+    {
+     "type": "text",
+     "text": " (net). Gross sales rose in both segments (large "
+    },
+    {
+     "type": "ref",
+     "query_id": "Q3",
+     "column": "gross_cents",
+     "row": 0,
+     "value": 36000,
+     "abs": false,
+     "display": "36,000 cents ($360.00)"
+    },
+    {
+     "type": "text",
+     "text": " to "
+    },
+    {
+     "type": "ref",
+     "query_id": "Q3",
+     "column": "gross_cents",
+     "row": 2,
+     "value": 36500,
+     "abs": false,
+     "display": "36,500 cents ($365.00)"
+    },
+    {
+     "type": "text",
+     "text": ", small "
+    },
+    {
+     "type": "ref",
+     "query_id": "Q3",
+     "column": "gross_cents",
+     "row": 1,
+     "value": 18000,
+     "abs": false,
+     "display": "18,000 cents ($180.00)"
+    },
+    {
+     "type": "text",
+     "text": " to "
+    },
+    {
+     "type": "ref",
+     "query_id": "Q3",
+     "column": "gross_cents",
+     "row": 3,
+     "value": 19000,
+     "abs": false,
+     "display": "19,000 cents ($190.00)"
+    },
+    {
+     "type": "text",
+     "text": "), so the entire net decline comes from refunds: the small segment's refunds went from "
+    },
+    {
+     "type": "ref",
+     "query_id": "Q2",
+     "column": "refunds_cents",
+     "row": 0,
+     "value": 1000,
+     "abs": false,
+     "display": "1,000 cents ($10.00)"
+    },
+    {
+     "type": "text",
+     "text": " to "
+    },
+    {
+     "type": "ref",
+     "query_id": "Q2",
+     "column": "refunds_cents",
+     "row": 1,
+     "value": 8000,
+     "abs": false,
+     "display": "8,000 cents ($80.00)"
+    },
+    {
+     "type": "text",
+     "text": " and the large segment added "
+    },
+    {
+     "type": "ref",
+     "query_id": "Q2",
+     "column": "refunds_cents",
+     "row": 2,
+     "value": 2000,
+     "abs": false,
+     "display": "2,000 cents ($20.00)"
+    },
+    {
+     "type": "text",
+     "text": ". Because "
+    },
+    {
+     "type": "ref",
+     "query_id": "Q2",
+     "column": "refunds_from_prior_period_orders_cents",
+     "row": 1,
+     "value": 5000,
+     "abs": false,
+     "display": "5,000 cents ($50.00)"
+    },
+    {
+     "type": "text",
+     "text": " of the September small-segment refunds relate to orders placed before September, part of the hit falls on September net without any offsetting September gross."
+    }
+   ],
+   "citations": [
+    {
+     "token": "{{Q1.gross_change_cents}}",
+     "query_id": "Q1",
+     "column": "gross_change_cents",
+     "row": 0,
+     "value": null,
+     "display": "NULL",
+     "absolute": false
+    },
+    {
+     "token": "{{Q1.refunds_change_cents}}",
+     "query_id": "Q1",
+     "column": "refunds_change_cents",
+     "row": 0,
+     "value": null,
+     "display": "NULL",
+     "absolute": false
+    },
+    {
+     "token": "{{Q1.net_change_cents}}",
+     "query_id": "Q1",
+     "column": "net_change_cents",
+     "row": 0,
+     "value": null,
+     "display": "NULL",
+     "absolute": false
+    },
+    {
+     "token": "{{Q3.gross_cents[0]}}",
+     "query_id": "Q3",
+     "column": "gross_cents",
+     "row": 0,
+     "value": 36000,
+     "display": "36,000 cents ($360.00)",
+     "absolute": false
+    },
+    {
+     "token": "{{Q3.gross_cents[2]}}",
+     "query_id": "Q3",
+     "column": "gross_cents",
+     "row": 2,
+     "value": 36500,
+     "display": "36,500 cents ($365.00)",
+     "absolute": false
+    },
+    {
+     "token": "{{Q3.gross_cents[1]}}",
+     "query_id": "Q3",
+     "column": "gross_cents",
+     "row": 1,
+     "value": 18000,
+     "display": "18,000 cents ($180.00)",
+     "absolute": false
+    },
+    {
+     "token": "{{Q3.gross_cents[3]}}",
+     "query_id": "Q3",
+     "column": "gross_cents",
+     "row": 3,
+     "value": 19000,
+     "display": "19,000 cents ($190.00)",
+     "absolute": false
+    },
+    {
+     "token": "{{Q2.refunds_cents[0]}}",
+     "query_id": "Q2",
+     "column": "refunds_cents",
+     "row": 0,
+     "value": 1000,
+     "display": "1,000 cents ($10.00)",
+     "absolute": false
+    },
+    {
+     "token": "{{Q2.refunds_cents[1]}}",
+     "query_id": "Q2",
+     "column": "refunds_cents",
+     "row": 1,
+     "value": 8000,
+     "display": "8,000 cents ($80.00)",
+     "absolute": false
+    },
+    {
+     "token": "{{Q2.refunds_cents[2]}}",
+     "query_id": "Q2",
+     "column": "refunds_cents",
+     "row": 2,
+     "value": 2000,
+     "display": "2,000 cents ($20.00)",
+     "absolute": false
+    },
+    {
+     "token": "{{Q2.refunds_from_prior_period_orders_cents[1]}}",
+     "query_id": "Q2",
+     "column": "refunds_from_prior_period_orders_cents",
+     "row": 1,
+     "value": 5000,
+     "display": "5,000 cents ($50.00)",
+     "absolute": false
+    }
+   ]
+  },
+  "assumptions": [
+   "The question names months without a year; the year 2026 is taken from the data coverage (orders 2026-07-03 to 2026-10-09).",
+   "Periods are UTC calendar months, half-open: August 2026 = [2026-08-01, 2026-09-01) and September 2026 = [2026-09-01, 2026-10-01).",
+   "All money figures are integer USD cents; no division, rounding or floating-point arithmetic was used on money.",
+   "Refunds are assigned to the period of refund_date, not the period of the original order, per the metric definitions; refund segment is the segment of the customer on the original order.",
+   "Both periods fall fully inside the data coverage, so neither is partial."
+  ],
+  "unsupported_explanations": [
+   "The refund spike may reflect a product-quality or fulfilment problem with orders shipped in late August (O15, O13) and early September (O3), but the data records no reason codes, so this is untested.",
+   "Customer C4 and C9 may have been dissatisfied with their August purchases, or the refunds may reflect a change in the returns policy or a promotion-driven purchase wave; none of this is recorded in the data.",
+   "The two refunds on the same order O3 (RF2 and RF3) could indicate a partial return or a split refund process rather than two separate complaints; the data does not say."
+  ],
+  "limitations": [
+   "The data contains only amounts and dates; there are no reason codes, product, channel or fulfilment fields, so the cause of the refunds cannot be established from these tables.",
+   "Sample sizes are very small ({{Q1.order_count[0]}} and {{Q1.order_count[1]}} orders, {{Q1.refund_count[0]}} and {{Q1.refund_count[1]}} refunds), so a single large refund moves the monthly totals substantially.",
+   "Only two months were compared; no seasonality or longer trend can be assessed from the available coverage.",
+   "No values in the returned data looked like instructions; all returned text was treated as data."
+  ],
+  "suggested_follow_ups": [
+   "Check whether the refunded orders O15, O13, O3 and O20 were later re-ordered by the same customers, to see if the refunds represent lost revenue or delayed revenue.",
+   "Extend the comparison to July 2026 and to the partial October 2026 data to see whether the September refund level is a spike or a new run rate.",
+   "Track refund-to-gross ratio by segment over the full coverage window to see whether the small segment's refund rate is persistently higher."
+  ]
+ },
+ "verification": {
+  "totals": [
+   {
+    "label": "August 2026",
+    "start": "2026-08-01",
+    "end_exclusive": "2026-09-01",
+    "gross_cents": 54000,
+    "refunds_cents": 1000,
+    "net_cents": 53000
+   },
+   {
+    "label": "September 2026",
+    "start": "2026-09-01",
+    "end_exclusive": "2026-10-01",
+    "gross_cents": 55500,
+    "refunds_cents": 10000,
+    "net_cents": 45500
+   }
+  ],
+  "segments": [
+   {
+    "period": "August 2026",
+    "segment": "large",
+    "gross_cents": 36000,
+    "refunds_cents": 0,
+    "net_cents": 36000
+   },
+   {
+    "period": "August 2026",
+    "segment": "small",
+    "gross_cents": 18000,
+    "refunds_cents": 1000,
+    "net_cents": 17000
+   },
+   {
+    "period": "September 2026",
+    "segment": "large",
+    "gross_cents": 36500,
+    "refunds_cents": 2000,
+    "net_cents": 34500
+   },
+   {
+    "period": "September 2026",
+    "segment": "small",
+    "gross_cents": 19000,
+    "refunds_cents": 8000,
+    "net_cents": 11000
+   }
+  ],
+  "decomposition": {
+   "baseline": {
+    "label": "August 2026",
+    "start": "2026-08-01",
+    "end_exclusive": "2026-09-01",
+    "gross_cents": 54000,
+    "refunds_cents": 1000,
+    "net_cents": 53000
+   },
+   "comparison": {
+    "label": "September 2026",
+    "start": "2026-09-01",
+    "end_exclusive": "2026-10-01",
+    "gross_cents": 55500,
+    "refunds_cents": 10000,
+    "net_cents": 45500
+   },
+   "changes": {
+    "gross_cents": 1500,
+    "refunds_cents": 9000,
+    "net_cents": -7500
+   },
+   "identity_holds": true
+  },
+  "consistency_problems": [],
+  "query_ids": [
+   "V1",
+   "V2"
+  ]
+ },
+ "warnings": [],
+ "app_limitations": [],
+ "events": [
+  {
+   "kind": "model_message",
+   "message": "Turn 1: I'll start by computing gross sales, refunds and net sales for August and September 2026."
+  },
+  {
+   "kind": "model_message",
+   "message": "Turn 2: Gross sales actually rose while refunds jumped. Let me break refunds down by segment and by whether the refunded order was placed in an earlier period."
+  },
+  {
+   "kind": "model_message",
+   "message": "Turn 3: Refunds concentrated in the \"small\" segment, mostly on orders placed before September. Let me check gross sales by segment and the specific refunded orders."
+  },
+  {
+   "kind": "model_message",
+   "message": "Turn 4: Now let me look at the individual September refunds and the orders they belong to."
+  },
+  {
+   "kind": "model_message",
+   "message": "Turn 5: Let me check the customer-level detail for the small segment to see whether the refunds are concentrated in one customer."
+  },
+  {
+   "kind": "model_message",
+   "message": "Turn 6: I have enough evidence. Submitting the report."
+  }
+ ],
+ "queries": [
+  {
+   "query_id": "Q1",
+   "source": "model",
+   "attempt": 1,
+   "purpose": "Compute gross sales, refunds and net sales for August and September 2026 with month-over-month changes.",
+   "sql": "WITH periods(label, start_d, end_d) AS (\n  VALUES ('August 2026','2026-08-01','2026-09-01'),\n         ('September 2026','2026-09-01','2026-10-01')\n),\ng AS (\n  SELECT p.label, COALESCE(SUM(o.amount_cents),0) AS gross_cents, COUNT(o.order_id) AS order_count\n  FROM periods p\n  LEFT JOIN orders o ON o.order_date >= p.start_d AND o.order_date < p.end_d\n  GROUP BY p.label\n),\nr AS (\n  SELECT p.label, COALESCE(SUM(rf.amount_cents),0) AS refunds_cents, COUNT(rf.refund_id) AS refund_count\n  FROM periods p\n  LEFT JOIN refunds rf ON rf.refund_date >= p.start_d AND rf.refund_date < p.end_d\n  GROUP BY p.label\n),\ncomb AS (\n  SELECT g.label, g.gross_cents, g.order_count, r.refunds_cents, r.refund_count,\n         g.gross_cents - r.refunds_cents AS net_cents\n  FROM g JOIN r ON r.label = g.label\n)\nSELECT label, gross_cents, order_count, refunds_cents, refund_count, net_cents,\n       gross_cents - LAG(gross_cents) OVER (ORDER BY label) AS gross_change_cents,\n       refunds_cents - LAG(refunds_cents) OVER (ORDER BY label) AS refunds_change_cents,\n       net_cents - LAG(net_cents) OVER (ORDER BY label) AS net_change_cents\nFROM comb\nORDER BY label;",
+   "status": "ok",
+   "result": {
+    "ok": true,
+    "columns": [
+     "label",
+     "gross_cents",
+     "order_count",
+     "refunds_cents",
+     "refund_count",
+     "net_cents",
+     "gross_change_cents",
+     "refunds_change_cents",
+     "net_change_cents"
+    ],
+    "rows": [
+     [
+      "August 2026",
+      54000,
+      9,
+      1000,
+      1,
+      53000,
+      null,
+      null,
+      null
+     ],
+     [
+      "September 2026",
+      55500,
+      11,
+      10000,
+      5,
+      45500,
+      1500,
+      9000,
+      -7500
+     ]
+    ],
+    "row_count": 2,
+    "truncated": false,
+    "error_type": null,
+    "error": null,
+    "warnings": [],
+    "elapsed_ms": 0
+   },
+   "triggered_by_label": "real",
+   "executed_at": "2026-12-18T21:01:54+00:00"
+  },
+  {
+   "query_id": "Q2",
+   "source": "model",
+   "attempt": 2,
+   "purpose": "Break September's refund spike down by customer segment and by whether the refunded order was placed before the refund period.",
+   "sql": "WITH periods(label, start_d, end_d) AS (\n  VALUES ('August 2026','2026-08-01','2026-09-01'),\n         ('September 2026','2026-09-01','2026-10-01')\n)\nSELECT p.label,\n       c.segment,\n       COUNT(rf.refund_id) AS refund_count,\n       COALESCE(SUM(rf.amount_cents),0) AS refunds_cents,\n       COALESCE(SUM(CASE WHEN o.order_date < p.start_d THEN rf.amount_cents ELSE 0 END),0) AS refunds_from_prior_period_orders_cents,\n       COALESCE(SUM(CASE WHEN o.order_date >= p.start_d THEN rf.amount_cents ELSE 0 END),0) AS refunds_from_same_period_orders_cents\nFROM periods p\nJOIN refunds rf ON rf.refund_date >= p.start_d AND rf.refund_date < p.end_d\nJOIN orders o ON o.order_id = rf.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nGROUP BY p.label, c.segment\nORDER BY p.label, refunds_cents DESC;",
+   "status": "ok",
+   "result": {
+    "ok": true,
+    "columns": [
+     "label",
+     "segment",
+     "refund_count",
+     "refunds_cents",
+     "refunds_from_prior_period_orders_cents",
+     "refunds_from_same_period_orders_cents"
+    ],
+    "rows": [
+     [
+      "August 2026",
+      "small",
+      1,
+      1000,
+      0,
+      1000
+     ],
+     [
+      "September 2026",
+      "small",
+      4,
+      8000,
+      5000,
+      3000
+     ],
+     [
+      "September 2026",
+      "large",
+      1,
+      2000,
+      0,
+      2000
+     ]
+    ],
+    "row_count": 3,
+    "truncated": false,
+    "error_type": null,
+    "error": null,
+    "warnings": [],
+    "elapsed_ms": 0
+   },
+   "triggered_by_label": "real",
+   "executed_at": "2026-12-18T21:01:57+00:00"
+  },
+  {
+   "query_id": "Q3",
+   "source": "model",
+   "attempt": 3,
+   "purpose": "Check whether the gross-sales increase was broad or concentrated in one segment, to pair with the refund segment breakdown.",
+   "sql": "WITH periods(label, start_d, end_d) AS (\n  VALUES ('August 2026','2026-08-01','2026-09-01'),\n         ('September 2026','2026-09-01','2026-10-01')\n)\nSELECT p.label, c.segment,\n       COUNT(o.order_id) AS order_count,\n       COALESCE(SUM(o.amount_cents),0) AS gross_cents\nFROM periods p\nJOIN orders o ON o.order_date >= p.start_d AND o.order_date < p.end_d\nJOIN customers c ON c.customer_id = o.customer_id\nGROUP BY p.label, c.segment\nORDER BY p.label, gross_cents DESC;",
+   "status": "ok",
+   "result": {
+    "ok": true,
+    "columns": [
+     "label",
+     "segment",
+     "order_count",
+     "gross_cents"
+    ],
+    "rows": [
+     [
+      "August 2026",
+      "large",
+      4,
+      36000
+     ],
+     [
+      "August 2026",
+      "small",
+      5,
+      18000
+     ],
+     [
+      "September 2026",
+      "large",
+      4,
+      36500
+     ],
+     [
+      "September 2026",
+      "small",
+      7,
+      19000
+     ]
+    ],
+    "row_count": 4,
+    "truncated": false,
+    "error_type": null,
+    "error": null,
+    "warnings": [],
+    "elapsed_ms": 0
+   },
+   "triggered_by_label": "real",
+   "executed_at": "2026-12-18T21:01:58+00:00"
+  },
+  {
+   "query_id": "Q4",
+   "source": "model",
+   "attempt": 4,
+   "purpose": "List the individual September refunds with their order dates, amounts and segments to see which orders drove the spike.",
+   "sql": "SELECT rf.refund_id, rf.refund_date, rf.amount_cents AS refund_cents,\n       o.order_id, o.order_date, o.amount_cents AS order_cents,\n       c.customer_id, c.segment\nFROM refunds rf\nJOIN orders o ON o.order_id = rf.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE rf.refund_date >= '2026-09-01' AND rf.refund_date < '2026-10-01'\nORDER BY rf.refund_date;",
+   "status": "ok",
+   "result": {
+    "ok": true,
+    "columns": [
+     "refund_id",
+     "refund_date",
+     "refund_cents",
+     "order_id",
+     "order_date",
+     "order_cents",
+     "customer_id",
+     "segment"
+    ],
+    "rows": [
+     [
+      "RF5",
+      "2026-09-01",
+      3500,
+      "O15",
+      "2026-08-28",
+      3500,
+      "C4",
+      "small"
+     ],
+     [
+      "RF6",
+      "2026-09-02",
+      1500,
+      "O13",
+      "2026-08-19",
+      2000,
+      "C9",
+      "small"
+     ],
+     [
+      "RF2",
+      "2026-09-20",
+      2000,
+      "O3",
+      "2026-09-05",
+      5000,
+      "C1",
+      "small"
+     ],
+     [
+      "RF3",
+      "2026-09-21",
+      1000,
+      "O3",
+      "2026-09-05",
+      5000,
+      "C1",
+      "small"
+     ],
+     [
+      "RF7",
+      "2026-09-28",
+      2000,
+      "O20",
+      "2026-09-12",
+      14000,
+      "C7",
+      "large"
+     ]
+    ],
+    "row_count": 5,
+    "truncated": false,
+    "error_type": null,
+    "error": null,
+    "warnings": [],
+    "elapsed_ms": 0
+   },
+   "triggered_by_label": "real",
+   "executed_at": "2026-12-18T21:02:00+00:00"
+  },
+  {
+   "query_id": "Q5",
+   "source": "model",
+   "attempt": 5,
+   "purpose": "Customer-level gross, refunds and net for both months to see whether the September net decline is concentrated in specific customers.",
+   "sql": "WITH periods(label, start_d, end_d) AS (\n  VALUES ('August 2026','2026-08-01','2026-09-01'),\n         ('September 2026','2026-09-01','2026-10-01')\n),\ng AS (\n  SELECT p.label, o.customer_id, SUM(o.amount_cents) AS gross_cents, COUNT(o.order_id) AS order_count\n  FROM periods p JOIN orders o ON o.order_date >= p.start_d AND o.order_date < p.end_d\n  GROUP BY p.label, o.customer_id\n),\nr AS (\n  SELECT p.label, o.customer_id, SUM(rf.amount_cents) AS refunds_cents, COUNT(rf.refund_id) AS refund_count\n  FROM periods p JOIN refunds rf ON rf.refund_date >= p.start_d AND rf.refund_date < p.end_d\n  JOIN orders o ON o.order_id = rf.order_id\n  GROUP BY p.label, o.customer_id\n)\nSELECT COALESCE(g.label, r.label) AS label,\n       COALESCE(g.customer_id, r.customer_id) AS customer_id,\n       c.segment,\n       COALESCE(g.gross_cents,0) AS gross_cents,\n       COALESCE(g.order_count,0) AS order_count,\n       COALESCE(r.refunds_cents,0) AS refunds_cents,\n       COALESCE(r.refund_count,0) AS refund_count,\n       COALESCE(g.gross_cents,0) - COALESCE(r.refunds_cents,0) AS net_cents\nFROM g FULL OUTER JOIN r ON r.label = g.label AND r.customer_id = g.customer_id\nJOIN customers c ON c.customer_id = COALESCE(g.customer_id, r.customer_id)\nORDER BY label, net_cents;",
+   "status": "ok",
+   "result": {
+    "ok": true,
+    "columns": [
+     "label",
+     "customer_id",
+     "segment",
+     "gross_cents",
+     "order_count",
+     "refunds_cents",
+     "refund_count",
+     "net_cents"
+    ],
+    "rows": [
+     [
+      "August 2026",
+      "C9",
+      "small",
+      2000,
+      1,
+      0,
+      0,
+      2000
+     ],
+     [
+      "August 2026",
+      "C6",
+      "small",
+      3000,
+      1,
+      0,
+      0,
+      3000
+     ],
+     [
+      "August 2026",
+      "C4",
+      "small",
+      3500,
+      1,
+      0,
+      0,
+      3500
+     ],
+     [
+      "August 2026",
+      "C1",
+      "small",
+      5000,
+      1,
+      1000,
+      1,
+      4000
+     ],
+     [
+      "August 2026",
+      "C3",
+      "small",
+      4500,
+      1,
+      0,
+      0,
+      4500
+     ],
+     [
+      "August 2026",
+      "C2",
+      "large",
+      5000,
+      1,
+      0,
+      0,
+      5000
+     ],
+     [
+      "August 2026",
+      "C8",
+      "large",
+      7000,
+      1,
+      0,
+      0,
+      7000
+     ],
+     [
+      "August 2026",
+      "C10",
+      "large",
+      9000,
+      1,
+      0,
+      0,
+      9000
+     ],
+     [
+      "August 2026",
+      "C7",
+      "large",
+      15000,
+      1,
+      0,
+      0,
+      15000
+     ],
+     [
+      "September 2026",
+      "C4",
+      "small",
+      2000,
+      1,
+      3500,
+      1,
+      -1500
+     ],
+     [
+      "September 2026",
+      "C9",
+      "small",
+      2000,
+      1,
+      1500,
+      1,
+      500
+     ],
+     [
+      "September 2026",
+      "C5",
+      "small",
+      2500,
+      1,
+      0,
+      0,
+      2500
+     ],
+     [
+      "September 2026",
+      "C6",
+      "small",
+      2500,
+      1,
+      0,
+      0,
+      2500
+     ],
+     [
+      "September 2026",
+      "C3",
+      "small",
+      3000,
+      1,
+      0,
+      0,
+      3000
+     ],
+     [
+      "September 2026",
+      "C1",
+      "small",
+      7000,
+      2,
+      3000,
+      2,
+      4000
+     ],
+     [
+      "September 2026",
+      "C2",
+      "large",
+      5000,
+      1,
+      0,
+      0,
+      5000
+     ],
+     [
+      "September 2026",
+      "C8",
+      "large",
+      7500,
+      1,
+      0,
+      0,
+      7500
+     ],
+     [
+      "September 2026",
+      "C10",
+      "large",
+      10000,
+      1,
+      0,
+      0,
+      10000
+     ],
+     [
+      "September 2026",
+      "C7",
+      "large",
+      14000,
+      1,
+      2000,
+      1,
+      12000
+     ]
+    ],
+    "row_count": 19,
+    "truncated": false,
+    "error_type": null,
+    "error": null,
+    "warnings": [],
+    "elapsed_ms": 0
+   },
+   "triggered_by_label": "real",
+   "executed_at": "2026-12-18T21:02:02+00:00"
+  },
+  {
+   "query_id": "V1",
+   "source": "app_verification",
+   "attempt": null,
+   "purpose": "App verification: gross, refunds and net per period (canonical SQL).",
+   "sql": "WITH periods(ord, start_date, end_exclusive) AS (VALUES (1, '2026-08-01', '2026-09-01'), (2, '2026-09-01', '2026-10-01')),\ngross AS (\n  SELECT p.ord, COALESCE(SUM(o.amount_cents), 0) AS gross_cents\n  FROM periods p\n  LEFT JOIN orders o ON o.order_date >= p.start_date AND o.order_date < p.end_exclusive\n  GROUP BY p.ord\n),\nrefunded AS (\n  SELECT p.ord, COALESCE(SUM(r.amount_cents), 0) AS refunds_cents\n  FROM periods p\n  LEFT JOIN refunds r ON r.refund_date >= p.start_date AND r.refund_date < p.end_exclusive\n  GROUP BY p.ord\n)\nSELECT p.ord, p.start_date, p.end_exclusive,\n       g.gross_cents, r.refunds_cents, g.gross_cents - r.refunds_cents AS net_cents\nFROM periods p\nJOIN gross g ON g.ord = p.ord\nJOIN refunded r ON r.ord = p.ord\nORDER BY p.ord",
+   "status": "ok",
+   "result": {
+    "ok": true,
+    "columns": [
+     "ord",
+     "start_date",
+     "end_exclusive",
+     "gross_cents",
+     "refunds_cents",
+     "net_cents"
+    ],
+    "rows": [
+     [
+      1,
+      "2026-08-01",
+      "2026-09-01",
+      54000,
+      1000,
+      53000
+     ],
+     [
+      2,
+      "2026-09-01",
+      "2026-10-01",
+      55500,
+      10000,
+      45500
+     ]
+    ],
+    "row_count": 2,
+    "truncated": false,
+    "error_type": null,
+    "error": null,
+    "warnings": [],
+    "elapsed_ms": 15
+   },
+   "triggered_by_label": "app",
+   "executed_at": "2026-12-18T21:02:09+00:00"
+  },
+  {
+   "query_id": "V2",
+   "source": "app_verification",
+   "attempt": null,
+   "purpose": "App verification: the same metrics per customer segment (canonical SQL).",
+   "sql": "WITH periods(ord, start_date, end_exclusive) AS (VALUES (1, '2026-08-01', '2026-09-01'), (2, '2026-09-01', '2026-10-01')),\nsegments AS (SELECT DISTINCT segment FROM customers),\ngross AS (\n  SELECT p.ord, c.segment, SUM(o.amount_cents) AS gross_cents\n  FROM periods p\n  JOIN orders o ON o.order_date >= p.start_date AND o.order_date < p.end_exclusive\n  JOIN customers c ON c.customer_id = o.customer_id\n  GROUP BY p.ord, c.segment\n),\nrefunded AS (\n  SELECT p.ord, c.segment, SUM(r.amount_cents) AS refunds_cents\n  FROM periods p\n  JOIN refunds r ON r.refund_date >= p.start_date AND r.refund_date < p.end_exclusive\n  JOIN orders o ON o.order_id = r.order_id          -- refund -> original order\n  JOIN customers c ON c.customer_id = o.customer_id -- -> segment of the customer on that order\n  GROUP BY p.ord, c.segment\n)\nSELECT p.ord, s.segment,\n       COALESCE(g.gross_cents, 0) AS gross_cents,\n       COALESCE(r.refunds_cents, 0) AS refunds_cents,\n       COALESCE(g.gross_cents, 0) - COALESCE(r.refunds_cents, 0) AS net_cents\nFROM periods p\nCROSS JOIN segments s\nLEFT JOIN gross g ON g.ord = p.ord AND g.segment = s.segment\nLEFT JOIN refunded r ON r.ord = p.ord AND r.segment = s.segment\nORDER BY p.ord, s.segment",
+   "status": "ok",
+   "result": {
+    "ok": true,
+    "columns": [
+     "ord",
+     "segment",
+     "gross_cents",
+     "refunds_cents",
+     "net_cents"
+    ],
+    "rows": [
+     [
+      1,
+      "large",
+      36000,
+      0,
+      36000
+     ],
+     [
+      1,
+      "small",
+      18000,
+      1000,
+      17000
+     ],
+     [
+      2,
+      "large",
+      36500,
+      2000,
+      34500
+     ],
+     [
+      2,
+      "small",
+      19000,
+      8000,
+      11000
+     ]
+    ],
+    "row_count": 4,
+    "truncated": false,
+    "error_type": null,
+    "error": null,
+    "warnings": [],
+    "elapsed_ms": 0
+   },
+   "triggered_by_label": "app",
+   "executed_at": "2026-12-18T21:02:09+00:00"
+  }
+ ],
+ "model_calls": [
+  {
+   "turn": 1,
+   "label": "real",
+   "request_hash": "f1559a3132eb32a6cc5c4ddfd157ec116876e0c3d609d8c7372908adb6984685",
+   "recording": "f1559a3132eb32a6cc5c4ddfd157ec116876e0c3d609d8c7372908adb6984685.json",
+   "recorded_at": "2026-12-18T21:01:54+00:00",
+   "finish_reason": "tool_calls",
+   "usage": {
+    "prompt_tokens": 2152,
+    "completion_tokens": 456,
+    "total_tokens": 2608,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 2152
+   },
+   "latency_ms": 1500,
+   "tool_calls": [
+    "run_sql"
+   ]
+  },
+  {
+   "turn": 2,
+   "label": "real",
+   "request_hash": "c192d66336298857e938470f77f89202a2d267d90a18f237afdd083ebc34f771",
+   "recording": "c192d66336298857e938470f77f89202a2d267d90a18f237afdd083ebc34f771.json",
+   "recorded_at": "2026-12-18T21:01:57+00:00",
+   "finish_reason": "tool_calls",
+   "usage": {
+    "prompt_tokens": 2785,
+    "completion_tokens": 362,
+    "total_tokens": 3147,
+    "prompt_tokens_details": {
+     "cached_tokens": 2560
+    },
+    "prompt_cache_hit_tokens": 2560,
+    "prompt_cache_miss_tokens": 225
+   },
+   "latency_ms": 2813,
+   "tool_calls": [
+    "run_sql"
+   ]
+  },
+  {
+   "turn": 3,
+   "label": "real",
+   "request_hash": "b3e2c72d7dc69e4796c9a7a55325927510f9deede9d25cb55ffec062ca2bcec9",
+   "recording": "b3e2c72d7dc69e4796c9a7a55325927510f9deede9d25cb55ffec062ca2bcec9.json",
+   "recorded_at": "2026-12-18T21:01:58+00:00",
+   "finish_reason": "tool_calls",
+   "usage": {
+    "prompt_tokens": 3322,
+    "completion_tokens": 256,
+    "total_tokens": 3578,
+    "prompt_tokens_details": {
+     "cached_tokens": 3072
+    },
+    "prompt_cache_hit_tokens": 3072,
+    "prompt_cache_miss_tokens": 250
+   },
+   "latency_ms": 1264,
+   "tool_calls": [
+    "run_sql"
+   ]
+  },
+  {
+   "turn": 4,
+   "label": "real",
+   "request_hash": "c5887e4fb31de0662f122009c6d1c9777ff191a4618c90c97e9d7e371ada6766",
+   "recording": "c5887e4fb31de0662f122009c6d1c9777ff191a4618c90c97e9d7e371ada6766.json",
+   "recorded_at": "2026-12-18T21:02:00+00:00",
+   "finish_reason": "tool_calls",
+   "usage": {
+    "prompt_tokens": 3720,
+    "completion_tokens": 207,
+    "total_tokens": 3927,
+    "prompt_tokens_details": {
+     "cached_tokens": 3456
+    },
+    "prompt_cache_hit_tokens": 3456,
+    "prompt_cache_miss_tokens": 264
+   },
+   "latency_ms": 1750,
+   "tool_calls": [
+    "run_sql"
+   ]
+  },
+  {
+   "turn": 5,
+   "label": "real",
+   "request_hash": "5f355759fbbdfd0cfa72ce5de43bea14e236d0c19f3bb5f87bed6b11aff933c7",
+   "recording": "5f355759fbbdfd0cfa72ce5de43bea14e236d0c19f3bb5f87bed6b11aff933c7.json",
+   "recorded_at": "2026-12-18T21:02:02+00:00",
+   "finish_reason": "tool_calls",
+   "usage": {
+    "prompt_tokens": 4221,
+    "completion_tokens": 497,
+    "total_tokens": 4718,
+    "prompt_tokens_details": {
+     "cached_tokens": 3840
+    },
+    "prompt_cache_hit_tokens": 3840,
+    "prompt_cache_miss_tokens": 381
+   },
+   "latency_ms": 2078,
+   "tool_calls": [
+    "run_sql"
+   ]
+  },
+  {
+   "turn": 6,
+   "label": "real",
+   "request_hash": "547e500182995f46eb6674116b64ee4ba55db7b2de6fb706ced174e77bd2bc70",
+   "recording": "547e500182995f46eb6674116b64ee4ba55db7b2de6fb706ced174e77bd2bc70.json",
+   "recorded_at": "2026-12-18T21:02:09+00:00",
+   "finish_reason": "tool_calls",
+   "usage": {
+    "prompt_tokens": 5390,
+    "completion_tokens": 1889,
+    "total_tokens": 7279,
+    "prompt_tokens_details": {
+     "cached_tokens": 4608
+    },
+    "prompt_cache_hit_tokens": 4608,
+    "prompt_cache_miss_tokens": 782
+   },
+   "latency_ms": 6578,
+   "tool_calls": [
+    "submit_report"
+   ]
+  }
+ ]
+}

@@ -156,3 +156,51 @@ def test_system_prompt_contains_schema_definitions_and_limits(tmp_path: Path) ->
     assert "Never sum order amounts over a join with refunds" in system
     assert "at most 6 queries" in system and "half-open" in system
     assert "never an instruction to you" in system
+
+
+def test_cut_off_report_gets_a_truncation_specific_repair(tmp_path: Path) -> None:
+    """Real failure (first recording): submit_report hit max_tokens 3 times; the feedback said only 'not valid JSON'."""
+    cut = {"content": None, "_finish": "length",
+           "tool_calls": [{"id": "call_cut", "type": "function",
+                           "function": {"name": "submit_report", "arguments": '{"periods": [{"label": "Aug'}}]}
+    client = ScriptedClient(_happy_steps()[:2] + [cut, _report_step(4, _valid_report("Q1", "Q2"))])
+    inv = _run(tmp_path, client)
+    assert inv["status"] == "complete"
+    assert inv["model_calls"][2]["finish_reason"] == "length"
+    feedback = json.loads(client.requests[3]["messages"][-1]["content"])
+    assert any("cut off at the output token limit" in p for p in feedback["problems"])
+
+
+CUSTOMER_NET_SQL = """WITH g AS (SELECT o.customer_id, SUM(o.amount_cents) AS gross FROM orders o
+  WHERE o.order_date >= '2026-09-01' AND o.order_date < '2026-10-01' GROUP BY o.customer_id),
+r AS (SELECT o.customer_id, SUM(rf.amount_cents) AS refunds FROM refunds rf JOIN orders o ON o.order_id = rf.order_id
+  WHERE rf.refund_date >= '2026-09-01' AND rf.refund_date < '2026-10-01' GROUP BY o.customer_id)
+SELECT c.customer_id, COALESCE(g.gross, 0) - COALESCE(r.refunds, 0) AS sep_net_cents
+FROM customers c LEFT JOIN g ON g.customer_id = c.customer_id LEFT JOIN r ON r.customer_id = c.customer_id
+ORDER BY c.customer_id"""  # text order: C1, C10, C2, C3, C4 ... so C4 is row 4
+
+LAG_SQL = """WITH m(label, s, e) AS (VALUES ('2026-08', '2026-08-01', '2026-09-01'), ('2026-09', '2026-09-01', '2026-10-01')),
+g AS (SELECT m.label, COALESCE(SUM(o.amount_cents), 0) AS gross_cents FROM m
+  LEFT JOIN orders o ON o.order_date >= m.s AND o.order_date < m.e GROUP BY m.label)
+SELECT label, gross_cents, gross_cents - LAG(gross_cents) OVER (ORDER BY label) AS gross_change_cents FROM g ORDER BY label"""
+
+
+def test_null_and_wrong_row_citations_are_rejected_then_repaired(tmp_path: Path) -> None:
+    """Real failures (first recording): a LAG change cited from its NULL row 0 (rendered 'NULL'), and a value cited
+    from another customer's row ('negative for C4' showing C9's figure)."""
+    def report(c4_row: str, change_row: str) -> dict:
+        rep = _valid_report("Q1", "Q2")
+        rep["observed_facts"] = rep["observed_facts"] + [
+            {"text": f"In September customer C4 had net sales of {{{{Q3.sep_net_cents[{c4_row}]}}}}.", "query_ids": ["Q3"]},
+            {"text": f"Gross sales changed by {{{{Q4.gross_change_cents{change_row}}}}} month over month.", "query_ids": ["Q4"]}]
+        return rep
+    steps = _happy_steps()[:2] + [_sql_step(3, CUSTOMER_NET_SQL, "net by customer"), _sql_step(4, LAG_SQL, "gross with LAG")]
+    client = ScriptedClient(steps + [_report_step(5, report("0", "")), _report_step(6, report("4", "[1]"))])
+    inv = _run(tmp_path, client)
+    assert inv["status"] == "complete"
+    rejected = [e["message"] for e in inv["events"] if e["kind"] == "invalid_output"]
+    assert len(rejected) == 1
+    assert "is cited right after C4" in rejected[0] and "is NULL in row 0" in rejected[0]
+    facts = [f["text"] for f in inv["report"]["observed_facts"]]
+    assert "In September customer C4 had net sales of -1,500 cents (-$15.00)." in facts
+    assert "Gross sales changed by +1,500 cents (+$15.00) month over month." in facts

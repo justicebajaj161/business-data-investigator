@@ -40,7 +40,7 @@ A Provectus Junior AI Engineer take-home (Alternative D, "Business Data Investig
 | `metrics.py` | Canonical SQL: period totals, segment breakdown, decomposition (app verification) |
 | `llm.py` | `LiveClient` (httpx, records every call), `ReplayClient` (request-hash lookup), `ScriptedClient` |
 | `simulations.py` | Labeled simulated failure scenarios |
-| `prompts.py` + `prompts/system_v1.md` | System prompt (schema + definitions + rules), tool schemas, `PROMPT_VERSION` |
+| `prompts.py` + `prompts/system_v2.md` | System prompt (schema + definitions + rules), tool schemas, `PROMPT_VERSION` (`v2`; `system_v1.md` is kept only because the archived first recording used it) |
 | `references.py` | `{{Qn.col[row]}}` resolution and the bare-number validator |
 | `agent.py` | The investigation loop (budget, repair turns, partial results) |
 | `report.py` | Report model + Markdown/JSON export |
@@ -62,3 +62,4 @@ A Provectus Junior AI Engineer take-home (Alternative D, "Business Data Investig
 - Python 3.12, type hints, small functions, docstrings on public functions. No LangChain, agent frameworks, cloud services, auth or vector DBs.
 - Money stays `int` cents end to end. It is formatted only at render time (`domain.format_cents`).
 - Runtime output goes to `var/` (gitignored). Committed evidence is in `reports/` (saved real investigations) and `replays/` (real LLM recordings).
+- `docs/evidence/first-recording-2026-12-18/` is an archived, superseded v1 recording (read its README). Never load it as a replay source and never edit it.

@@ -16,7 +16,7 @@ from investigator.domain import METRIC_DEFINITIONS
 from investigator.metrics import data_coverage
 from investigator.sql_tool import read_schema
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 _TEMPLATE_PATH = Path(__file__).parent / "prompts" / f"system_{PROMPT_VERSION}.md"
 
 

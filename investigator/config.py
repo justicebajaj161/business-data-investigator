@@ -34,7 +34,7 @@ class Settings:
     llm_model: str = DEFAULT_MODEL
     llm_extra_body: dict = field(default_factory=dict)
     llm_temperature: float = 0.0
-    llm_max_tokens: int = 2000
+    llm_max_tokens: int = 8000
     llm_timeout_s: float = 90.0
     db_path: Path = ROOT / "data" / "seed.sqlite"
     replay_dir: Path = ROOT / "replays"
@@ -117,7 +117,7 @@ def load_settings(env: dict[str, str] | None = None, *, use_dotenv: bool = True)
         llm_model=get("LLM_MODEL") or DEFAULT_MODEL,
         llm_extra_body=_extra_body(get("LLM_EXTRA_BODY"), base_url),
         llm_temperature=float(get("LLM_TEMPERATURE") or "0"),
-        llm_max_tokens=int(get("LLM_MAX_TOKENS") or "2000"),
+        llm_max_tokens=int(get("LLM_MAX_TOKENS") or "8000"),
         db_path=_resolve_path(get("DB_PATH"), Settings.db_path),
         replay_dir=_resolve_path(get("LLM_REPLAY_DIR"), Settings.replay_dir),
         var_dir=_resolve_path(get("VAR_DIR"), Settings.var_dir),

@@ -204,7 +204,10 @@ def _handle_turn(run: _Run, turn: int, res: ChatResult, messages: list[dict[str,
             messages.append(_tool_message(call["id"], payload))
 
         elif name == "submit_report":
-            problems, submission = _validate_submission(run, args)
+            if args is None and res.finish_reason == "length":
+                problems, submission = [TRUNCATED_REPORT], None
+            else:
+                problems, submission = _validate_submission(run, args)
             if problems:
                 if _repair(run, messages, call["id"], f"Turn {turn}: report rejected: " + "; ".join(problems[:6]),
                            {"ok": False, "error": "Report rejected. Fix these problems and call submit_report again.",
@@ -220,6 +223,11 @@ def _handle_turn(run: _Run, turn: int, res: ChatResult, messages: list[dict[str,
                        {"ok": False, "error": f"Unknown tool {name!r}. Available tools: run_sql, submit_report."}):
                 return True
     return False
+
+
+TRUNCATED_REPORT = ("Your submit_report call was cut off at the output token limit (finish_reason=length), so its JSON "
+                    "is incomplete. Call submit_report again with a SHORTER report: at most 6 observed facts of one "
+                    "sentence each, at most 3 items in each list, no repeated figures.")
 
 
 def _repair(run: _Run, messages: list[dict[str, Any]], call_id: str | None, event: str, feedback: Any) -> bool:

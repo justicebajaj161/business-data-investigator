@@ -1,0 +1,37 @@
+{
+ "prompt_version": "v2",
+ "settings": {
+  "model": "deepseek-flash",
+  "temperature": 0.0,
+  "max_tokens": 8000,
+  "extra_body": {
+   "thinking": {
+    "type": "disabled"
+   }
+  },
+  "provider_host": "api.deepseek.com"
+ },
+ "cases": {
+  "main-extended": {
+   "id": "20261218-210828-why-did-net-sales-fall-from-august-to-se-284624",
+   "question": "Why did net sales fall from August to September?",
+   "db": "data/seed.sqlite",
+   "parent_case": null,
+   "status": "complete_with_warnings"
+  },
+  "followup-segments": {
+   "id": "20261218-210842-break-that-change-down-by-customer-segme-7dadfd",
+   "question": "Break that change down by customer segment. Which segment drove the change in refunds?",
+   "db": "data/seed.sqlite",
+   "parent_case": "main-extended",
+   "status": "complete_with_warnings"
+  },
+  "main-seed": {
+   "id": "20261218-210858-why-did-net-sales-fall-from-august-to-se-3e7adc",
+   "question": "Why did net sales fall from August to September?",
+   "db": "tasks/data/seed.sqlite",
+   "parent_case": null,
+   "status": "complete_with_warnings"
+  }
+ }
+}

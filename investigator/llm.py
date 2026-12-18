@@ -216,8 +216,9 @@ class ScriptedClient:
         step = self.steps.pop(0)
         if isinstance(step, LLMError):
             raise step
-        message = step(request) if callable(step) else step
-        return ChatResult({"role": "assistant", **message}, "simulated", request_hash(request), "stop")
+        message = dict(step(request) if callable(step) else step)
+        finish = message.pop("_finish", "stop")  # a step may simulate e.g. finish_reason="length" (cut-off output)
+        return ChatResult({"role": "assistant", **message}, "simulated", request_hash(request), finish)
 
 
 def make_client(settings: Settings, *, prompt_version: str) -> ChatClient:

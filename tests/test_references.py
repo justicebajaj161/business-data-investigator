@@ -57,3 +57,47 @@ def test_number_words_and_causal_language_are_flagged_for_review() -> None:
     assert number_word_warnings("Refunds on order O3") == []
     assert causal_language_warnings("Customers were dissatisfied with quality") != []
     assert causal_language_warnings("Net fell because refunds rose") == []  # arithmetic, not behavior
+
+
+ROWS = {
+    "Q5": QueryOutcome(ok=True, sql="...", columns=["label", "customer_id", "net_cents", "net_change_cents"],
+                       rows=[["August 2026", "C9", 2000, None], ["August 2026", "C4", 3500, None],
+                             ["September 2026", "C4", -1500, -5000]], row_count=3),
+    "Q4": QueryOutcome(ok=True, sql="...", columns=["refund_id", "order_id", "refund_cents"],
+                       rows=[["RF5", "O15", 3500], ["RF6", "O13", 1500]], row_count=2),
+    "Q6": QueryOutcome(ok=True, sql="...", columns=["order_id", "refunded_cents"],
+                       rows=[["O1", 1000], ["O2", 0], ["O3", 3000], ["O4", 0]], row_count=4),
+}
+
+
+def test_null_cell_cannot_be_cited_and_the_problem_names_usable_rows() -> None:
+    """Real failure: LAG() leaves row 0 NULL; the first recording rendered 'fell by NULL'."""
+    r = resolve("Net fell by {{Q5.net_change_cents|abs}}.", ROWS)
+    assert len(r.problems) == 1 and "is NULL in row 0" in r.problems[0] and "non-NULL rows: [2]" in r.problems[0]
+    assert resolve("Net fell by {{Q5.net_change_cents[2]|abs}}.", ROWS).problems == []
+
+
+def test_row_must_belong_to_the_record_named_before_the_token() -> None:
+    """Real failure: 'negative for C4 ({{Q5.net_cents[0]}})' where row 0 is customer C9."""
+    r = resolve("September net was negative for C4 ({{Q5.net_cents[0]}}).", ROWS)
+    assert len(r.problems) == 1 and "C4" in r.problems[0] and "{'C4': [1, 2]}" in r.problems[0]
+    assert resolve("September net was negative for C4 ({{Q5.net_cents[2]}}).", ROWS).problems == []
+
+
+def test_row_id_rule_uses_the_trailing_subject_and_allows_respectively() -> None:
+    # IDs after a token describe that token's record; the subject of the next token is RF6 only
+    ok = "RF5 ({{Q4.refund_cents[0]}} on order O15), RF6 ({{Q4.refund_cents[1]}} on order O13)."
+    assert resolve(ok, ROWS).problems == []
+    # "X and Y had A and B respectively" (real seed report) is fine
+    resp = "Orders O2 and O4 had {{Q6.refunded_cents[1]}} and {{Q6.refunded_cents[3]}} refunded respectively."
+    assert resolve(resp, ROWS).problems == []
+    # a row without IDs of the named kind (an aggregate) is never compared
+    assert resolve("Order O3 contributes to {{Q4.refund_cents[0]}}.", {"Q4": QueryOutcome(
+        ok=True, sql="...", columns=["refund_cents"], rows=[[3000]], row_count=1)}).problems == []
+
+
+def test_year_before_sentence_punctuation_is_allowed_but_not_decimal_or_thousands() -> None:
+    """Real failure: 'in September 2026.' was rejected as a typed figure."""
+    assert bare_number_problems("Net fell in September 2026. In August 2026, gross rose.") == []
+    assert bare_number_problems("Gross was 2026.5 dollars") != []
+    assert bare_number_problems("Gross was 2026,500") != []
