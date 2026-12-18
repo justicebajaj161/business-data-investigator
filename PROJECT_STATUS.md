@@ -4,10 +4,10 @@
 > Last updated: 2026-12-18
 
 ## Current state
-- **Milestone in progress:** M3 (LLM loop + replay recording)
-- **Works now:** the extended DB builds deterministically (10/30/8), and the independent expected values are cross-checked. The read-only SQL tool has 4 guard layers. Canonical metrics SQL matches the seed and extended expected values.
-- **Tests:** 44 passing (`tests/test_sql_tool.py`, `tests/test_metrics.py`)
-- **Live LLM recordings:** none yet (M3; needs `LLM_API_KEY` in `.env`)
+- **Milestone in progress:** M3 live recording (blocked on `LLM_API_KEY` in `.env`) / M4 UI
+- **Works now:** the DB build, the independent expected values, and the read-only SQL tool (4 layers). The full investigation loop runs with live/replay/scripted clients, plus citation tokens, app verification, 5 labeled simulations and the CLI (`python -m investigator ask|show|list|scenarios|serve`).
+- **Tests:** 74 passing (sql_tool, metrics, references, agent, llm record/replay via mock transport, config)
+- **Live LLM recordings:** none yet. Run `python scripts/record_replays.py` once `.env` has `LLM_API_KEY`.
 
 ## Milestones
 | # | Milestone | Status |
@@ -31,6 +31,7 @@
 | 2026-12-18 | Model figures only via `{{Qn.col[row]}}` refs resolved by the app | Enforces "every figure links to an executed result" and "no model arithmetic" in code. |
 
 ## Change log (newest first)
+- **2026-12-18 M3 (code):** added `prompts.py` + `prompts/system_v1.md`, `references.py` (citation tokens + `|abs`, bare-number rule, warnings), `llm.py` (Live/Replay/Scripted clients, request-hash recordings), `agent.py` (loop: 6-attempt budget, ≥2 successful queries, ≤2 repairs, ≤10 turns, app verification V1/V2, coverage limitations), `report.py` (pydantic submission + Markdown export), `store.py`, `service.py`, `simulations.py` (5 scenarios), `__main__.py` CLI, `scripts/record_replays.py`, `.env.example`. Bugs found by tests and fixed: (1) `build_request` aliased the live messages list, so stored request snapshots changed after the call; it now copies. (2) Blank `.env` values crashed or disabled defaults; blank now means default. (3) The year rule would have allowed "2000 cents"; years are narrowed to 2020–2039 and never next to a unit. Also narrowed the causal heuristic to customer-behavior words, because "fell because refunds rose" is arithmetic.
 - **2026-12-18 M2:** added `investigator/{config,domain,sql_tool,metrics}.py` and `tests/{conftest,test_sql_tool,test_metrics}.py`. Found and fixed two issues in the smoke test: (1) the error said `LIMIT_VARIABLE_NUMBER` instead of `DELETE` because sqlite3 constants collide, fixed with an explicit action-code table; (2) recursive CTEs were blocked because SQLite reports a READ on the CTE name, fixed by denying only real non-business objects and `sqlite_*`/`pragma_*`. 44 tests pass.
 - **2026-12-18 M1:** added `data/extension_rows.json`, `scripts/build_db.py`, `scripts/compute_expected.py`, `tests/reference/expected_extended.json`, `data/DATA.md`, and built `data/seed.sqlite`. `compute_expected --check`: seed OK, extended OK. Added `.gitignore`, `requirements.txt`, `pyproject.toml`, `CLAUDE.md`, this file.
 - **2026-12-18 M0:** `git init`. Commit `e063e35` = pristine starter pack.
@@ -39,7 +40,9 @@
 - (none yet)
 
 ## Next steps
-1. M3: `prompts.py` + `prompts/system_v1.md`, `references.py`, `llm.py` (live/replay/scripted), `simulations.py`, `agent.py`, `report.py`, `store.py`; scripted-client tests; then live recording (needs `LLM_API_KEY` in `.env`).
+1. User: create `.env` from `.env.example` with `LLM_API_KEY` (and `LLM_MODE=live` optional). Then run `python scripts/record_replays.py --clean` and inspect `reports/*.md`.
+2. M4: `investigator/web.py` + `investigator/static/` (single page, bridge chart, query inspector, follow-up, export).
+3. Add `tests/test_replay.py` (saved reports reproduce via replay) once recordings exist.
 
 ## Time log (8-hour budget)
 | Milestone | Approx. time |
@@ -47,3 +50,4 @@
 | M0 research + plan | 0.5 h |
 | M1 data | 0.5 h |
 | M2 SQL tool + metrics | 0.75 h |
+| M3 LLM loop (code + tests) | 1.75 h |

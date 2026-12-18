@@ -74,37 +74,43 @@ def _resolve_path(value: str | None, default: Path) -> Path:
 
 
 def _extra_body(raw: str | None, base_url: str) -> dict:
-    if raw is not None and raw.strip():
-        parsed = json.loads(raw)
-        if not isinstance(parsed, dict):
-            raise ValueError("LLM_EXTRA_BODY must be a JSON object")
-        return parsed
-    if raw is not None:  # explicitly set to empty -> send nothing extra
-        return {}
-    return dict(DEEPSEEK_DEFAULT_EXTRA_BODY) if "api.deepseek.com" in base_url else {}
+    """Unset/blank -> provider default (DeepSeek: thinking disabled). '{}' -> send nothing extra."""
+    if raw is None:
+        return dict(DEEPSEEK_DEFAULT_EXTRA_BODY) if "api.deepseek.com" in base_url else {}
+    parsed = json.loads(raw)
+    if not isinstance(parsed, dict):
+        raise ValueError("LLM_EXTRA_BODY must be a JSON object")
+    return parsed
 
 
 def load_settings(env: dict[str, str] | None = None, *, use_dotenv: bool = True) -> Settings:
-    """Build Settings from `env` (defaults to os.environ, after loading ROOT/.env if present)."""
+    """Build Settings from `env` (defaults to os.environ, after loading ROOT/.env if present).
+
+    Blank values count as unset, so a copied .env.example works as-is.
+    """
     if env is None:
         if use_dotenv:
             load_dotenv(ROOT / ".env", override=False)
         env = dict(os.environ)
 
-    mode = env.get("LLM_MODE", "replay").strip().lower()
+    def get(key: str) -> str | None:
+        value = (env.get(key) or "").strip()
+        return value or None
+
+    mode = (get("LLM_MODE") or "replay").lower()
     if mode not in ("live", "replay"):
         raise ValueError(f"LLM_MODE must be 'live' or 'replay', got {mode!r}")
-    base_url = env.get("LLM_BASE_URL", DEFAULT_BASE_URL).strip().rstrip("/") or DEFAULT_BASE_URL
+    base_url = (get("LLM_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
 
     return Settings(
         llm_mode=mode,  # type: ignore[arg-type]
         llm_base_url=base_url,
-        llm_api_key=(env.get("LLM_API_KEY") or "").strip() or None,
-        llm_model=env.get("LLM_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL,
-        llm_extra_body=_extra_body(env.get("LLM_EXTRA_BODY"), base_url),
-        llm_temperature=float(env.get("LLM_TEMPERATURE", "0")),
-        llm_max_tokens=int(env.get("LLM_MAX_TOKENS", "2000")),
-        db_path=_resolve_path(env.get("DB_PATH"), Settings.db_path),
-        replay_dir=_resolve_path(env.get("LLM_REPLAY_DIR"), Settings.replay_dir),
-        var_dir=_resolve_path(env.get("VAR_DIR"), Settings.var_dir),
+        llm_api_key=get("LLM_API_KEY"),
+        llm_model=get("LLM_MODEL") or DEFAULT_MODEL,
+        llm_extra_body=_extra_body(get("LLM_EXTRA_BODY"), base_url),
+        llm_temperature=float(get("LLM_TEMPERATURE") or "0"),
+        llm_max_tokens=int(get("LLM_MAX_TOKENS") or "2000"),
+        db_path=_resolve_path(get("DB_PATH"), Settings.db_path),
+        replay_dir=_resolve_path(get("LLM_REPLAY_DIR"), Settings.replay_dir),
+        var_dir=_resolve_path(get("VAR_DIR"), Settings.var_dir),
     )
