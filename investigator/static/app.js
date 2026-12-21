@@ -104,6 +104,9 @@ async function refreshHistory() {
           el("span", { class: `badge ${st.badge}` }, it.status.replaceAll("_", " ")),
           ...it.labels.map((l) => el("span", { class: `badge ${l}` }, l)),
           it.saved_in === "reports" ? el("span", { class: "badge" }, "saved report") : null,
+          it.db_file && state.config && it.db_file !== state.config.db_file
+            ? el("span", { class: "badge", title: `ran on ${it.db_file}` }, it.db_file === "tasks/data/seed.sqlite" ? "original seed DB" : it.db_file)
+            : null,
           el("span", {}, it.created_at.replace("T", " ").slice(0, 16)))));
   }));
 }

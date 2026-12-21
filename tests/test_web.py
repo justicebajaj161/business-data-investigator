@@ -32,7 +32,9 @@ def test_simulated_run_save_load_and_export(client: TestClient) -> None:
     inv = client.post("/api/investigations", json={"question": Q, "simulate": "write_attempt"}).json()
     assert inv["status"] == "complete" and inv["simulation"] == "write_attempt"
     assert client.get(f"/api/investigations/{inv['id']}").json()["id"] == inv["id"]
-    assert any(i["id"] == inv["id"] for i in client.get("/api/investigations").json())
+    listed = client.get("/api/investigations").json()
+    assert any(i["id"] == inv["id"] and i["db_file"] == "data/seed.sqlite" for i in listed)  # sidebar shows a non-default DB
+    assert inv["data_checks"]["ok"] and inv["data_checks"]["passed"] == 8
 
     md = client.get(f"/api/investigations/{inv['id']}/export.md")
     assert md.status_code == 200 and "attachment" in md.headers["content-disposition"]

@@ -77,6 +77,7 @@ class InvestigationStore:
                         "labels": inv["meta"]["labels"],
                         "simulation": inv.get("simulation"),
                         "saved_in": "reports" if d != self.dir else "local",
+                        "db_file": inv["meta"].get("db_file"),
                     })
                 except (OSError, ValueError, KeyError):
                     continue

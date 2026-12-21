@@ -25,6 +25,7 @@ def test_report_with_non_cp1252_characters_prints_on_a_cp1252_pipe(tmp_path: Pat
     out = res.stdout.decode("utf-8")
     assert "SIMULATED" in out and "✓ Every order references an existing customer" in out
     assert (tmp_path / "var" / "investigations").is_dir()  # saved under VAR_DIR, not the repo's var/
+    assert str(tmp_path / "var" / "investigations") in out  # and the printed path says so
 
 
 def test_check_data_passes_on_the_final_db_and_fails_on_bad_data(tmp_path: Path, db_copy: Path) -> None:

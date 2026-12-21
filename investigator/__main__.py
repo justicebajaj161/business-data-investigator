@@ -17,7 +17,7 @@ import dataclasses
 import sys
 from pathlib import Path
 
-from investigator.config import load_settings
+from investigator.config import ROOT, load_settings
 from investigator.data_checks import failure_messages, run_data_checks
 from investigator.report import render_markdown
 from investigator.service import default_store, investigate
@@ -61,7 +61,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "ask":
         inv = investigate(args.question, settings=settings, parent_id=args.parent, simulate=args.simulate)
         sys.stdout.write(render_markdown(inv) + "\n")
-        sys.stdout.write(f"\nSaved: var/investigations/{inv['id']}.json (status: {inv['status']})\n")
+        saved = (settings.var_dir / "investigations" / f"{inv['id']}.json").resolve()
+        shown = saved.relative_to(ROOT).as_posix() if saved.is_relative_to(ROOT) else str(saved)
+        sys.stdout.write(f"\nSaved: {shown} (status: {inv['status']})\n")
         return 0 if inv["status"] in ("complete", "complete_with_warnings") else 2
     if args.command == "show":
         inv = default_store(settings).load(args.id)
