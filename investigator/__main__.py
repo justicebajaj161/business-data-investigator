@@ -4,6 +4,7 @@
   python -m investigator show ID          print a saved investigation as Markdown
   python -m investigator list             list saved investigations
   python -m investigator scenarios        list simulated failure scenarios
+  python -m investigator check-data       validate relationships, integer cents and dates of the DB in use
   python -m investigator serve            start the web UI (http://127.0.0.1:8000)
 
 Global options --mode live|replay and --db PATH override LLM_MODE and DB_PATH from the environment/.env.
@@ -17,12 +18,19 @@ import sys
 from pathlib import Path
 
 from investigator.config import load_settings
+from investigator.data_checks import failure_messages, run_data_checks
 from investigator.report import render_markdown
 from investigator.service import default_store, investigate
 from investigator.simulations import SCENARIOS
+from investigator.sql_tool import ReadOnlySQLTool
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Reports contain characters such as "−", "≤" and "✓". On Windows, redirected or piped output defaults to cp1252,
+    # which cannot encode them, so always write UTF-8.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(prog="python -m investigator", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--mode", choices=["live", "replay"], help="override LLM_MODE")
@@ -36,6 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     show.add_argument("id")
     sub.add_parser("list", help="list saved investigations")
     sub.add_parser("scenarios", help="list simulated failure scenarios")
+    sub.add_parser("check-data", help="validate key relationships, integer cents and dates of the DB in use")
     serve = sub.add_parser("serve", help="start the web UI")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
@@ -69,6 +78,14 @@ def main(argv: list[str] | None = None) -> int:
         for name, desc in SCENARIOS.items():
             sys.stdout.write(f"{name:<16} {desc}\n")
         return 0
+    if args.command == "check-data":
+        summary = run_data_checks(ReadOnlySQLTool(settings.db_path))
+        sys.stdout.write(f"Data checks on {settings.db_label}: {summary['passed']} of {summary['total']} passed\n")
+        for c in summary["checks"]:
+            sys.stdout.write(f"  {'PASS' if c['ok'] else 'FAIL'}  {c['name']}\n")
+        for line in failure_messages(summary):
+            sys.stdout.write(f"  - {line}\n")
+        return 0 if summary["ok"] else 1
     if args.command == "serve":
         import os
 

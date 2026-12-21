@@ -61,7 +61,7 @@ function renderRuntime(cfg) {
   const box = document.getElementById("runtime");
   box.replaceChildren(...[
     el("span", { class: `badge ${cfg.llm_mode === "live" ? "live" : "replayed"}`,
-                 title: cfg.llm_mode === "live" ? "Real API calls; every response is recorded to replays/"
+                 title: cfg.llm_mode === "live" ? `Real API calls; every response is recorded to ${cfg.replay_dir}/`
                                                  : "No API calls: replays saved real responses (replays/)" },
        cfg.llm_mode === "live" ? "LIVE mode" : "REPLAY mode"),
     cfg.llm_mode === "live" && !cfg.api_key_set ? el("span", { class: "badge status-bad" }, "API key missing") : null,
@@ -75,7 +75,8 @@ function renderRuntime(cfg) {
   const recorded = cfg.recorded_cases.filter((c) => c.same_db && !c.parent_case);
   const recordedQs = new Set(recorded.map((c) => c.question));
   examples.replaceChildren(
-    ...recorded.map((c) => chip(c.question, "recorded: replayable without a key")),
+    ...recorded.map((c) => chip(c.question, cfg.llm_mode === "live" ? "recorded case; live mode makes a new real call"
+                                                                     : "recorded: replayable without a key")),
     ...cfg.examples.filter((q) => !recordedQs.has(q)).map((q) => chip(q, cfg.llm_mode === "live" ? "" : "needs live mode")),
   );
   const sel = document.getElementById("simulate");
@@ -378,7 +379,19 @@ function notesCard(inv) {
     lims.length ? el("ul", { class: "plain" }, ...lims.map((s) => el("li", {}, s))) : el("p", { class: "muted" }, "No limitations reported."),
     inv.warnings.length ? el("div", {}, el("h3", { class: "card-title", style: "margin-top:10px" }, "Validation warnings"),
       el("ul", { class: "plain" }, ...inv.warnings.map((w) => el("li", {}, w))))
-      : el("p", { class: "muted" }, "✓ No validation warnings. Every figure resolved to an executed query result."));
+      : el("p", { class: "muted" }, "✓ No validation warnings. Every figure resolved to an executed query result."),
+    dataChecks(inv.data_checks));
+}
+
+function dataChecks(dc) {
+  if (!dc) return null;  // reports saved before data checks existed
+  const failed = dc.checks.filter((c) => !c.ok);
+  return el("details", { class: "block" },
+    el("summary", {}, el("span", { class: "summary-text" },
+      failed.length ? `✗ Data checks: ${failed.length} of ${dc.total} failed`
+                    : `✓ Data checks: ${dc.passed}/${dc.total} passed (relationships, integer cents, dates, refunds ≤ order)`)),
+    el("div", { class: "body" }, el("ul", { class: "plain" }, ...dc.checks.map((c) =>
+      el("li", {}, `${c.ok ? "✓" : "✗"} ${c.name}`, c.ok ? "" : ` (${c.error || c.count + " row(s)"})`)))));
 }
 
 function queriesCard(inv) {

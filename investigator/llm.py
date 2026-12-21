@@ -152,8 +152,16 @@ class LiveClient:
         raise last
 
     def _record(self, h: str, request: dict[str, Any], raw: dict[str, Any], latency: int, recorded_at: str) -> str:
+        """Save a real call. An existing recording is never overwritten: replay keeps serving the first real response
+        for a request (the one saved reports were built from), and a later identical call is kept next to it as
+        <hash>.<timestamp>.json."""
         self.replay_dir.mkdir(parents=True, exist_ok=True)
         name = f"{h}.json"
+        if (self.replay_dir / name).exists():
+            stamp = "".join(ch for ch in recorded_at if ch.isdigit())[:14]
+            n = 0
+            while (self.replay_dir / (name := f"{h}.{stamp}{f'-{n}' if n else ''}.json")).exists():
+                n += 1
         record = {
             "label": "real",
             "recorded_at": recorded_at,

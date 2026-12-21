@@ -21,6 +21,7 @@ from pydantic import ValidationError
 
 from investigator import __version__
 from investigator.config import Settings
+from investigator.data_checks import failure_messages, run_data_checks
 from investigator.domain import METRIC_DEFINITIONS, STANDARD_ASSUMPTIONS, Period
 from investigator.llm import ChatClient, ChatResult, LLMError, build_request
 from investigator.metrics import (
@@ -101,6 +102,7 @@ class _Run:
         self.submission: Submission | None = None
         self.status: str | None = None
         self.reason: str | None = None
+        self.data_checks: dict[str, Any] = {}
 
     def event(self, kind: str, message: str) -> None:
         self.events.append({"kind": kind, "message": message})
@@ -127,6 +129,10 @@ def run_investigation(
 
     run = _Run(question, settings, client, parent, simulation)
     created_at = _now()
+    # Validate key relationships, amount units and dates of the DB actually in use (app queries, not model attempts).
+    run.data_checks = run_data_checks(run.tool)
+    for line in failure_messages(run.data_checks):
+        run.event("data_check_failed", line)
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": build_system_prompt(settings.db_path, max_queries=settings.max_query_attempts,
                                                            max_rows=settings.max_result_rows)},
@@ -338,7 +344,7 @@ def _finalize(run: _Run, created_at: str) -> dict[str, Any]:
     coverage = data_coverage(s.db_path)
     report: dict[str, Any] | None = None
     verification: dict[str, Any] | None = None
-    warnings: list[str] = []
+    warnings: list[str] = failure_messages(run.data_checks)
     app_limitations: list[str] = []
 
     if run.submission is not None:
@@ -371,6 +377,9 @@ def _finalize(run: _Run, created_at: str) -> dict[str, Any]:
             warnings.extend(number_word_warnings(text))
         for text in [sub.headline, *(f.text for f in sub.observed_facts)]:
             warnings.extend(causal_language_warnings(text))
+        if not run.data_checks["ok"]:
+            app_limitations.append("Data checks failed (see the validation warnings), so figures from this database may be "
+                                   "unreliable until the data is corrected.")
         if run.status is None:
             run.status = "complete_with_warnings" if warnings else "complete"
             run.reason = f"{len(warnings)} validation warning(s); review before relying on the report." if warnings else None
@@ -399,6 +408,7 @@ def _finalize(run: _Run, created_at: str) -> dict[str, Any]:
         "standard_assumptions": STANDARD_ASSUMPTIONS,
         "report": report,
         "verification": verification,
+        "data_checks": run.data_checks,
         "warnings": warnings,
         "app_limitations": app_limitations,
         "events": run.events,

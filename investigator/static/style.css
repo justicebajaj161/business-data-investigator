@@ -197,6 +197,7 @@ table.data td.num, table.data th.num { text-align: right; }
 details.block { border: 1px solid var(--hairline); border-radius: 8px; margin: 8px 0; background: var(--surface); }
 details.block > summary { cursor: pointer; padding: 10px 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; list-style: none; }
 details.block > summary::-webkit-details-marker { display: none; }
+details.block > summary > .summary-text { flex: 1 1 0; min-width: 0; }
 details.block > summary::before { content: "▸"; color: var(--ink-2); width: 12px; }
 details.block[open] > summary::before { content: "▾"; }
 details.block .body { padding: 0 12px 12px; }

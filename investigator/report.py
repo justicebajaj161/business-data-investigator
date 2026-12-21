@@ -202,6 +202,15 @@ def render_markdown(inv: dict[str, Any]) -> str:
         for w in inv["warnings"]:
             a(f"- {w}")
         a("")
+    checks = inv.get("data_checks")  # absent in reports saved before data checks existed
+    if checks:
+        a("## Data checks (app, before the investigation)")
+        a(f"{checks['passed']} of {checks['total']} passed. Fixed read-only queries on the database in use; "
+          "they are not model attempts.")
+        for c in checks["checks"]:
+            detail = "" if c["ok"] else f": **FAILED** ({c['error'] or str(c['count']) + ' row(s)'})"
+            a(f"- {'✓' if c['ok'] else '✗'} {c['name']}{detail}")
+        a("")
     if inv.get("events"):
         a("## Investigation log")
         for e in inv["events"]:

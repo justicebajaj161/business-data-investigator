@@ -121,7 +121,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     args = parser.parse_args()
-    out: Path = args.out
+    out: Path = args.out.resolve()
 
     # 1. copy supplied seed
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -163,7 +163,7 @@ def main() -> int:
 
     # 5. report
     counts = {t: con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in TABLES}
-    print(f"built {out.relative_to(ROOT)}")
+    print(f"built {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out.name}")
     print(f"row counts: {counts}")
     print(f"content sha256: {content_hash(con)}")
     for note in observations(con):

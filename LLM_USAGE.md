@@ -23,7 +23,7 @@ The full configuration record is in [`ai-workflow/`](ai-workflow/).
 |---|---|---|
 | Extra data rows (`data/extension_rows.json`) | assistant, to a plan I approved (10/30/8 rows, boundary cases) | `build_db.py` validation (foreign keys, dates, integer cents, refunds ≤ order amount) |
 | Expected values (`tests/reference/expected_extended.json`) | computed by hand, with the arithmetic written out in `data/DATA.md` | `compute_expected.py --check`: separate pure-Python code over the JSON (no SQL, no app imports). It also matches the supplied seed expected file. The app's SQL is a third, independent source. |
-| App code (`investigator/`, `scripts/`) and UI | assistant | 91 offline tests (each guard layer tested alone), 5 demonstration checks, CLI and web smoke runs, screenshots |
+| App code (`investigator/`, `scripts/`) and UI | assistant | 97 offline tests (each guard layer tested alone), 5 demonstration checks, CLI and web smoke runs, screenshots |
 | System prompt and tool schemas | assistant | real recordings read against the reference values; prompt v2 after the first recording |
 | Docs (`README`, this file, `PRESENTATION`, `ai-workflow/`) | assistant | every command run before it was documented; figures taken from executed output |
 

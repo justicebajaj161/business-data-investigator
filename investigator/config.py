@@ -68,10 +68,19 @@ class Settings:
             "extra_body": self.llm_extra_body,
             "api_key_set": bool(self.llm_api_key),
             "db_file": self.db_label,
+            "replay_dir": _label(self.replay_dir),
             "max_query_attempts": self.max_query_attempts,
             "sql_timeout_s": self.sql_timeout_s,
             "max_result_rows": self.max_result_rows,
         }
+
+
+def _label(path: Path) -> str:
+    """Repo-relative POSIX path when inside the repository (never an absolute user path in the UI or reports)."""
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return path.name
 
 
 def _resolve_path(value: str | None, default: Path) -> Path:

@@ -60,6 +60,21 @@ def test_record_then_replay_reproduces_the_investigation(tmp_path: Path) -> None
     assert replayed["verification"] == recorded["verification"]
 
 
+def test_a_live_rerun_never_overwrites_an_existing_recording(tmp_path: Path) -> None:
+    """Asking a recorded question again in live mode must not replace the recording a saved report depends on."""
+    settings = make_settings(tmp_path, FINAL_DB, llm_mode="live", llm_api_key=FAKE_KEY)
+    run_investigation(Q, settings=settings, client=LiveClient(settings, prompt_version="v1", transport=_scripted_transport([])))
+    originals = {f.name: f.read_bytes() for f in settings.replay_dir.glob("*.json")}
+    run_investigation(Q, settings=settings, client=LiveClient(settings, prompt_version="v1", transport=_scripted_transport([])))
+
+    files = sorted(f.name for f in settings.replay_dir.glob("*.json"))
+    assert len(files) == 6  # 3 originals + 3 kept next to them
+    assert all((settings.replay_dir / n).read_bytes() == b for n, b in originals.items())  # untouched
+    extra = [n for n in files if n not in originals]
+    assert all(n.split(".")[0] + ".json" in originals and n.count(".") == 2 for n in extra)
+    assert run_investigation(Q, settings=settings, client=ReplayClient(settings.replay_dir))["status"] == "complete"
+
+
 def test_replay_miss_is_a_clear_failure(tmp_path: Path) -> None:
     settings = make_settings(tmp_path, FINAL_DB)
     inv = run_investigation("A question nobody recorded", settings=settings, client=ReplayClient(settings.replay_dir))

@@ -71,7 +71,7 @@ In the re-recording the model hit the NULL rule live and corrected itself. The f
 
 - **5 of 5 demonstration checks pass** (82 expected-vs-observed assertions in `CHECK_RESULTS.md`). Expected values are
   hand-computed and cross-checked by a separate pure-Python script; they are never taken from app output. There are
-  91 offline tests.
+  97 offline tests.
 - **Limits:** figures are guaranteed, but the *words* between them are still the model's. The recorded follow-up
   compares a +7,000 increase with a 10,000 total, and one untested-explanation line miscounts the large segment's
   refunds. The tables next to them are correct. Next, I would add checks for that kind of comparison, and segment-row

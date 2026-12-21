@@ -30,7 +30,7 @@ The machine-readable record is [`manifest.json`](manifest.json). The narrative a
 | Plan (plan mode) | `ai-workflow/claude-code/plan-2026-12-18.md` | snapshot of the approved plan |
 | User-level Claude Code settings | `ai-workflow/claude-code/user-settings.sanitized.json` | applicable keys only. `theme` and `autoUpdatesChannel` omitted. To restore, merge into `~/.claude/settings.json`. |
 | App system prompt (current) | `investigator/prompts/system_v2.md` | `PROMPT_VERSION = "v2"` in `investigator/prompts.py` |
-| App system prompt (first version) | `investigator/prompts/system_v1.md` | used by the archived first recording; git commit `4a2c1cc` |
+| App system prompt (first version) | `investigator/prompts/system_v1.md` | used by the archived first recording; git commit `b3c109a` |
 | App tool definitions | `investigator/prompts.py` (`TOOLS`) | `run_sql`, `submit_report` |
 | App repair / validation messages | `investigator/agent.py`, `investigator/references.py` | what the model is told when a report is rejected |
 | App model settings | `investigator/config.py`, `.env.example` | defaults, overridable by environment |
@@ -39,7 +39,7 @@ The machine-readable record is [`manifest.json`](manifest.json). The narrative a
 | Hooks, plugins, MCP, custom subagents | none | `not-used` |
 
 Earlier versions are preserved in git history: one commit per milestone, the first being the pristine starter pack
-(`e063e35`).
+(`9b821b0`).
 
 **Redactions:** `LLM_API_KEY` is never stored. The assistant only checked whether it was set and never printed the
 value. Recordings contain the request body without the `Authorization` header. No personal data is included.
@@ -73,7 +73,7 @@ Requirements: Python 3.12 and the packages in `requirements.txt`. No API key is 
 
 ```bash
 python -m venv .venv && .venv/Scripts/python -m pip install -r requirements.txt
-.venv/Scripts/python -m pytest                       # 91 offline tests
+.venv/Scripts/python -m pytest                       # 97 offline tests
 .venv/Scripts/python scripts/run_checks.py           # 5 checks -> CHECK_RESULTS.md (uses the saved real responses)
 .venv/Scripts/python -m investigator --mode replay ask "Why did net sales fall from August to September?"
 .venv/Scripts/python -m investigator serve           # page; replay mode is the default without .env

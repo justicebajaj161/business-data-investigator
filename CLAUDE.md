@@ -16,6 +16,7 @@ A Provectus Junior AI Engineer take-home (Alternative D, "Business Data Investig
 .venv/Scripts/python scripts/run_checks.py                # the 5 demonstration checks -> CHECK_RESULTS.md
 .venv/Scripts/python -m investigator serve                # web UI at http://127.0.0.1:8000 (LLM_MODE from .env)
 .venv/Scripts/python -m investigator ask "question"       # CLI investigation
+.venv/Scripts/python -m investigator check-data           # 8 data checks on the DB in use (relationships, cents, dates)
 .venv/Scripts/python scripts/record_replays.py            # LIVE: re-record the canonical real responses (needs LLM_API_KEY)
 ```
 
@@ -38,7 +39,8 @@ A Provectus Junior AI Engineer take-home (Alternative D, "Business Data Investig
 | `domain.py` | Metric definitions text, allowed tables, month → half-open period, cents formatting |
 | `sql_tool.py` | `ReadOnlySQLTool`: the four guard layers, structured results/errors |
 | `metrics.py` | Canonical SQL: period totals, segment breakdown, decomposition (app verification) |
-| `llm.py` | `LiveClient` (httpx, records every call), `ReplayClient` (request-hash lookup), `ScriptedClient` |
+| `data_checks.py` | 8 read-only data checks run before every investigation (stored as top-level `data_checks`, never in `queries`, so replays stay valid) |
+| `llm.py` | `LiveClient` (httpx, records every call; never overwrites an existing recording), `ReplayClient` (request-hash lookup), `ScriptedClient` |
 | `simulations.py` | Labeled simulated failure scenarios |
 | `prompts.py` + `prompts/system_v2.md` | System prompt (schema + definitions + rules), tool schemas, `PROMPT_VERSION` (`v2`; `system_v1.md` is kept only because the archived first recording used it) |
 | `references.py` | `{{Qn.col[row]}}` resolution and the bare-number validator |
@@ -62,4 +64,7 @@ A Provectus Junior AI Engineer take-home (Alternative D, "Business Data Investig
 - Python 3.12, type hints, small functions, docstrings on public functions. No LangChain, agent frameworks, cloud services, auth or vector DBs.
 - Money stays `int` cents end to end. It is formatted only at render time (`domain.format_cents`).
 - Runtime output goes to `var/` (gitignored). Committed evidence is in `reports/` (saved real investigations) and `replays/` (real LLM recordings).
+- Live demos: set `LLM_REPLAY_DIR=var/demo-replays` so new recordings stay out of the committed `replays/`.
+- `docs/BRIEF_COMPLIANCE.md` maps each brief requirement to code and proof. Update it when a requirement's implementation moves.
+- Git identity for this repo is the GitHub noreply address (history was rewritten on 2026-12-21 before the first public push). Never commit with a personal email.
 - `docs/evidence/first-recording-2026-12-18/` is an archived, superseded v1 recording (read its README). Never load it as a replay source and never edit it.
