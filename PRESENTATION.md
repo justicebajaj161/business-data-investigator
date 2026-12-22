@@ -1,4 +1,10 @@
-# Presentation: Business Data Investigator (3–5 minutes)
+# Presentation: Business Data Investigator (written walkthrough, about 4 minutes to read)
+
+The brief accepts "a 3–5-minute recording, a few slides, or a written walkthrough". This is the written walkthrough.
+The findings come from the saved real investigations in `reports/`, and every number was checked by hand against
+independently computed expected values.
+
+![The investigation page showing the recorded real investigation](docs/screenshots/investigation.png)
 
 ## 1. The problem (30 s)
 
@@ -17,17 +23,20 @@ So I built the tool to make the LLM *investigate*, while the app makes sure ever
 
 **The model asks; SQL answers; the app checks.**
 
-1. The model gets the schema, the data coverage and the metric definitions in its prompt, plus two tools: `run_sql` and
+1. Before the model starts, the app validates the database itself with 8 read-only checks: every order has a
+   customer, every refund has an order, amounts are non-negative whole cents, dates are valid, and no order is refunded
+   beyond its amount. A failure becomes a visible warning with example rows.
+2. The model gets the schema, the data coverage and the metric definitions in its prompt, plus two tools: `run_sql` and
    `submit_report`.
-2. `run_sql` is read-only in four independent layers: a statement check, a SQLite authorizer allowing only the 3
+3. `run_sql` is read-only in four independent layers: a statement check, a SQLite authorizer allowing only the 3
    tables, a database opened `mode=ro` + `query_only`, and a timeout plus row cap. There are 6 attempts per question,
    and failures count. Every attempt is logged against the question.
-3. The model **never types a figure**. It writes citation tokens like `{{Q4.refunds_change_cents}}`, and the app
+4. The model **never types a figure**. It writes citation tokens like `{{Q4.refunds_change_cents}}`, and the app
    replaces each one with the exact executed cell. A bare number, a NULL cell, a failed query or a row from the wrong
    record is rejected, and the model gets a repair turn.
-4. After the model submits, the app runs its **own** canonical queries for the same periods. The decomposition
+5. After the model submits, the app runs its **own** canonical queries for the same periods. The decomposition
    (net change = gross change − refunds change), the bridge chart and the segment table come only from these.
-5. The report separates **observed facts**, each linked to queries, from a box titled **"Not supported by the data"**:
+6. The report separates **observed facts**, each linked to queries, from a box titled **"Not supported by the data"**:
    refund reasons are not recorded, so ideas like "quality problems" are listed there as untested possibilities.
 
 Every real model response is recorded, so **anyone can replay the exact investigation without an API key**. Simulated
@@ -76,3 +85,17 @@ In the re-recording the model hit the NULL rule live and corrected itself. The f
   compares a +7,000 increase with a 10,000 total, and one untested-explanation line miscounts the large segment's
   refunds. The tables next to them are correct. Next, I would add checks for that kind of comparison, and segment-row
   citations.
+
+## 6. See it yourself (about 2 minutes, no API key)
+
+After the setup in [README → Quick start](README.md#quick-start-no-api-key-needed):
+
+```bash
+.venv/Scripts/python -m investigator serve          # open http://127.0.0.1:8000 and click a saved report in the sidebar
+.venv/Scripts/python scripts/run_checks.py          # the 5 demonstration checks -> CHECK_RESULTS.md
+.venv/Scripts/python -m investigator ask "Why did net sales fall from August to September?" --simulate write_attempt
+```
+
+In the page, click any underlined figure to jump to the query that produced it. The last command shows a labeled
+*simulated* write attempt being rejected and counted against the 6-query limit. Every requirement of the brief is mapped
+to its code and proof in [docs/BRIEF_COMPLIANCE.md](docs/BRIEF_COMPLIANCE.md).
